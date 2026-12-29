@@ -1,4 +1,21 @@
+<div align="center">
+
+<img src="docs/images/icon.svg" width="128" height="128" alt="PinchFrame icon">
+
 # PinchFrame
+
+Region screenshots and screen recording for Mac, right from the menu bar.
+
+[![Download for Mac](https://img.shields.io/badge/Download_for_Mac-5468EC?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/DiHard/PinchFrame/releases/latest/download/PinchFrame.dmg)
+
+[![Version](https://img.shields.io/github/v/release/DiHard/PinchFrame?label=version&color=5468EC)](https://github.com/DiHard/PinchFrame/releases/latest)
+[![macOS 15+](https://img.shields.io/badge/macOS-15%2B-555555)](#requirements)
+[![check](https://github.com/DiHard/PinchFrame/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/DiHard/PinchFrame/actions/workflows/check.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-555555)](LICENSE)
+
+[Русская версия](README.ru.md)
+
+</div>
 
 PinchFrame is a lightweight, native macOS menu-bar app for fast region screenshots, quick annotations, and region screen recording — built in Swift for Apple silicon with zero third-party runtime dependencies.
 
@@ -25,6 +42,15 @@ Instead of hunting for tiny resize handles, PinchFrame lets you drag any edge or
   - Global shortcut `⌘⇧9` with automatic fallback to `⌥⌘⇧9` if `⌘⇧9` is taken.
   - Optional launch at login via `SMAppService`.
   - No cloud uploads, no accounts, no telemetry.
+
+## Install
+
+1. Download [**PinchFrame.dmg**](https://github.com/DiHard/PinchFrame/releases/latest/download/PinchFrame.dmg), open it and drag PinchFrame to **Applications**.
+2. Open PinchFrame from Applications. It is not notarized by Apple, so macOS says that it could not verify the app. Click **Done**, not *Move to Trash*.
+3. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to the message about PinchFrame. Confirm with your password.
+4. The PinchFrame icon appears in the menu bar. Press **⌘⇧9** and allow screen recording when macOS asks.
+
+To update, download the new version and replace the old one in Applications. macOS may ask you to confirm its first launch again.
 
 ## How It Works
 
@@ -67,11 +93,12 @@ Instead of hunting for tiny resize handles, PinchFrame lets you drag any edge or
 
 - Mac with Apple silicon (`arm64`)
 - macOS 15.0 or later
-- Xcode with Swift 6 support (to build from source)
+
+The app's interface is in Russian.
 
 ## Building from Source
 
-Clone the repository and run the build script from the repository root:
+You need Xcode with Swift 6 support. Clone the repository and run the build script from the repository root:
 
 ```sh
 python3 -B Native/build.py
@@ -127,6 +154,7 @@ All automated tests run on synthetic frames and isolated pasteboards — they do
 - `Native/Sources/VideoRecording.swift` & `VideoPanels.swift` — `SCRecordingOutput` video recording, cursor highlight overlay, live timer, and `AVPlayerView` preview.
 - `Native/Sources/CaptureSession.swift` & `CaptureExport.swift` — Session state machine, clipboard, save panels, and temporary video lifecycle.
 - `Native/Sources/PinchFrame.swift` & `GlobalShortcut.swift` — Menu-bar entry point, login item, permissions, and Carbon global hotkeys.
+- `Native/Installer` — Layout and background of the disk image window.
 
 ## License
 

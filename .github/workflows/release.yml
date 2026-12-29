@@ -1,0 +1,75 @@
+name: release
+
+# Собирает версию, записанную в проекте, и кладёт её черновиком на страницу Releases.
+# Порядок выпуска: docs/release.md.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  draft:
+    runs-on: xcode-27
+    # Окно с вопросом от macOS нажать некому: без ограничения сборка ждала бы шесть часов.
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PINCHFRAME_SIGN_IDENTITY: PinchFrame Release
+      # По этому сертификату macOS узнаёт приложение и после обновления не спрашивает
+      # разрешения заново. Другой сертификат сборка отклонит.
+      PINCHFRAME_SIGN_CERT_HASH: 000C23B2273F5D9E344B813D9819714717D7A7D6
+    steps:
+      - uses: actions/checkout@v7
+      - name: Убедиться, что коммит прошёл check
+        run: |
+          passed=$(gh run list --workflow check.yml --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
+          if [[ "$passed" == 0 ]]; then
+              echo "У коммита $GITHUB_SHA нет зелёной проверки check" >&2
+              exit 1
+          fi
+      - run: echo "DEVELOPER_DIR=/Applications/Xcode_$(cat .xcode-version).app/Contents/Developer" >> "$GITHUB_ENV"
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          version: "0.13.7"
+      - name: Подключить сертификат выпусков
+        env:
+          P12: ${{ secrets.PINCHFRAME_SIGN_P12 }}
+          P12_PASSWORD: ${{ secrets.PINCHFRAME_SIGN_PASSWORD }}
+        run: |
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          password=$(uuidgen)
+          base64 --decode <<< "$P12" > "$RUNNER_TEMP/release.p12"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/release.p12" -k "$keychain" -f pkcs12 -P "$P12_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain"
+          # Самоподписанный сертификат Xcode примет, только если эта машина ему доверяет.
+          security find-certificate -c "$PINCHFRAME_SIGN_IDENTITY" -p "$keychain" > "$RUNNER_TEMP/release.pem"
+          sudo security add-trusted-cert -d -r trustRoot -p codeSign -k "$keychain" "$RUNNER_TEMP/release.pem"
+      - run: python3 -B Native/build.py
+      - name: Собрать образ диска
+        run: |
+          mkdir -p build
+          uv run --locked --only-group release dmgbuild -s Native/Installer/dmg.json PinchFrame build/PinchFrame.dmg
+      - name: Положить черновик на страницу Releases
+        run: |
+          version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Native/PinchFrame.app/Contents/Info.plist)
+          tag="v$version"
+          title=$(sed -n '1s/^# //p' "release-notes/$tag.md")
+          draft=$(gh release list --limit 1000 --json tagName,isDraft --jq ".[] | select(.tagName == \"$tag\") | .isDraft")
+          if [[ "$draft" == false ]]; then
+              echo "Версия $version уже выпущена, подними номер" >&2
+              exit 1
+          fi
+          if [[ "$draft" == true ]]; then
+              gh release delete "$tag" --yes
+          fi
+          tail -n +3 "release-notes/$tag.md" |
+              gh release create "$tag" build/PinchFrame.dmg --draft --target "$GITHUB_SHA" --title "$title" --notes-file -

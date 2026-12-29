@@ -1,0 +1,16 @@
+{
+  "title": "PinchFrame",
+  "icon": "Native/PinchFrame.app/Contents/Resources/AppIcon.icns",
+  "background": "Native/Installer/background.png",
+  "format": "ULFO",
+  "icon-size": 128,
+  "text-size": 13,
+  "window": {
+    "position": { "x": 400, "y": 400 },
+    "size": { "width": 660, "height": 452 }
+  },
+  "contents": [
+    { "x": 170, "y": 142, "type": "file", "path": "Native/PinchFrame.app" },
+    { "x": 490, "y": 142, "type": "link", "path": "/Applications" }
+  ]
+}
