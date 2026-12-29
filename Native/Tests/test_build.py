@@ -26,9 +26,10 @@ def write_app(path: Path, identifier: str, version: str) -> None:
     (contents / "Info.plist").write_bytes(plistlib.dumps(info))
 
 
+@pytest.mark.parametrize("rejected", ["--sign", "--verify"])
 @pytest.mark.parametrize("existing", [True, False], ids=["upgrade", "first-install"])
 def test_signature_failure_and_retry(
-    output: Path, monkeypatch: pytest.MonkeyPatch, existing: bool
+    output: Path, monkeypatch: pytest.MonkeyPatch, existing: bool, rejected: str
 ) -> None:
     if existing:
         write_app(output, installer.BUNDLE_ID, "old")
@@ -45,18 +46,21 @@ def test_signature_failure_and_retry(
     def execute(args: list[str | Path], *, check: bool) -> None:
         assert check
         if args[0] == "xcodebuild":
-            assert "CODE_SIGN_IDENTITY=-" in args
             root = Path(args[args.index("-derivedDataPath") + 1])
             staged = root / "Build" / "Products" / "Release" / output.name
             write_app(staged, installer.BUNDLE_ID, "new")
+            return
+        assert_unchanged()
+        if reject and rejected in args:
+            raise subprocess.CalledProcessError(1, args)
+        signature = Path(args[-1]) / "Contents" / "signature"
+        if "--sign" in args:
+            assert args[:4] == ["codesign", "--force", "--sign", "-"]
+            signature.touch()
         else:
-            assert args[0] == "codesign"
-            assert args[1:5] == ["--verify", "--deep", "--strict", "-R"]
+            assert args[:5] == ["codesign", "--verify", "--deep", "--strict", "-R"]
             assert args[5] == f'=identifier "{installer.BUNDLE_ID}"'
-            assert Path(args[6]).is_dir()
-            assert_unchanged()
-            if reject:
-                raise subprocess.CalledProcessError(1, args)
+            assert signature.is_file()
 
     monkeypatch.setattr(subprocess, "run", execute)
     with pytest.raises(subprocess.CalledProcessError):
@@ -84,12 +88,16 @@ def test_custom_signing_identity_and_certificate_hash(
     def execute(args: list[str | Path], *, check: bool) -> None:
         assert check
         if args[0] == "xcodebuild":
-            assert "CODE_SIGN_IDENTITY=PinchFrame Local Signing" in args
             root = Path(args[args.index("-derivedDataPath") + 1])
             staged = root / "Build" / "Products" / "Release" / output.name
             write_app(staged, installer.BUNDLE_ID, "signed")
+        elif "--sign" in args:
+            assert args[args.index("--sign") + 1] == "PinchFrame Local Signing"
+            entitlements = Path(args[args.index("--entitlements") + 1])
+            assert plistlib.loads(entitlements.read_bytes()) == {
+                "com.apple.security.device.audio-input": True
+            }
         else:
-            assert args[0] == "codesign"
             assert args[5] == expected_requirement
 
     monkeypatch.setattr(subprocess, "run", execute)

@@ -11,6 +11,7 @@ from pathlib import Path
 
 DIRECTORY = Path(__file__).resolve().parent
 APP = DIRECTORY / "PinchFrame.app"
+ENTITLEMENTS = DIRECTORY / "Sources" / "PinchFrame.entitlements"
 BUNDLE_ID = "io.github.dihard.pinchframe"
 RENAME_SWAP = 0x00000002
 RENAME_EXCL = 0x00000004
@@ -47,7 +48,6 @@ def build() -> None:
         if APP.is_symlink() or info.get("CFBundleIdentifier") != BUNDLE_ID:
             raise ValueError(f"Expected the existing PinchFrame bundle at {APP}")
 
-    identity = signing_identity()
     requirement = signing_requirement()
     with tempfile.TemporaryDirectory(
         prefix=".swift-build-", dir=DIRECTORY
@@ -67,13 +67,29 @@ def build() -> None:
                 "-quiet",
                 "-derivedDataPath",
                 build_directory,
-                f"CODE_SIGN_IDENTITY={identity}",
                 "COMPILER_INDEX_STORE_ENABLE=NO",
                 "build",
             ],
             check=True,
         )
         app = build_directory / "Build" / "Products" / "Release" / APP.name
+        # A plain Xcode build carries a debugging entitlement: another process could
+        # attach to the app and use its screen recording permission.
+        subprocess.run(
+            [
+                "codesign",
+                "--force",
+                "--sign",
+                signing_identity(),
+                "--options",
+                "runtime",
+                "--timestamp=none",
+                "--entitlements",
+                ENTITLEMENTS,
+                app,
+            ],
+            check=True,
+        )
         subprocess.run(
             [
                 "codesign",

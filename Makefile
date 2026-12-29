@@ -122,6 +122,10 @@ hooks:
 	test "$$(gitleaks version)" = 8.30.1 || { echo 'Нужен Gitleaks 8.30.1' >&2; exit 1; }
 	lefthook install
 
+.PHONY: release
+release:
+	bash scripts/release.sh
+
 .PHONY: mutation audit check-full
 mutation:
 	bash quality/mutation.sh
