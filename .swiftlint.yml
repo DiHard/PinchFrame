@@ -1,0 +1,32 @@
+included:
+  - Native/Sources
+  - Native/Tests
+
+opt_in_rules:
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - superfluous_disable_command
+  - blanket_disable_command
+
+cyclomatic_complexity:
+  warning: 10
+  error: 10
+function_body_length:
+  warning: 50
+  error: 50
+
+custom_rules:
+  geometry_imports:
+    included: 'Native/Sources/SelectionGeometry\.swift$'
+    regex: '(?m)^\s*(?:@\w+\s+)?import\s+(?!CoreGraphics\b)'
+    message: "Расчёты границ могут импортировать только CoreGraphics."
+    severity: error
+  geometry_is_pure:
+    included: 'Native/Sources/SelectionGeometry\.swift$'
+    regex: '\b(?:Date\s*\(|Date\.now|CFAbsoluteTimeGetCurrent|arc4random\w*|random\s*\(|ProcessInfo|URLSession|FileManager|FileHandle|UserDefaults|SystemRandomNumberGenerator|Data\s*\(contentsOf:)'
+    message: "Передавайте внешние данные в расчёты параметрами."
+    severity: error
+  no_commands_or_raw_sql:
+    regex: '\b(?:Process\s*\(|Process\.(?:run|launchedProcess)|NSTask|system\s*\(|popen\s*\(|sqlite3_exec|sqlite3_prepare\w*|eval\s*\()'
+    message: "В Swift запрещены команды оболочки, eval и сырой SQL."
+    severity: error

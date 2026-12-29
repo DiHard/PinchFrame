@@ -1,0 +1,133 @@
+# PinchFrame
+
+PinchFrame is a lightweight, native macOS menu-bar app for fast region screenshots, quick annotations, and region screen recording — built in Swift for Apple silicon with zero third-party runtime dependencies.
+
+Instead of hunting for tiny resize handles, PinchFrame lets you drag any edge or corner of the selection frame, move it from the inside, or fine-tune it right on your Mac trackpad with two-finger pinch and edge-swipe gestures.
+
+## Features
+
+- **Effortless selection frame**
+  - Drag any edge or corner to resize; drag anywhere inside to move.
+  - Pinch with two fingers on a trackpad to scale the entire frame around its center.
+  - Hover over an edge and swipe across it with two fingers to nudge just that edge.
+  - Multi-display and Retina (1× / 2×) aware, with a live pixel-dimension badge.
+- **Built-in screenshot annotations**
+  - Arrow, straight line, rectangle, semi-transparent highlighter, and text.
+  - 7 ink colors (red, orange, yellow, green, blue, white, black) and step-by-step undo (`⌘Z`).
+  - Copy directly to the clipboard as PNG (`⌘C`) or save to disk (`⌘S`).
+- **Region video recording**
+  - Records the selected region to H.264 MP4 (up to 4K, 30 fps) using Apple's `ScreenCaptureKit`.
+  - Optional microphone voice recording right from the capture toolbar.
+  - Captures a subtle cursor glow and click-ring highlight in the recorded video while keeping recording controls hidden from the output.
+  - Instant preview window after stopping: play back, copy the MP4 file to the clipboard (`⌘C`) to paste into Finder or messaging apps, or save (`⌘S`).
+- **Fast, unobtrusive, and 100% local**
+  - Lives in the menu bar (`LSUIElement`) and keeps your active app's focus intact during capture.
+  - Global shortcut `⌘⇧9` with automatic fallback to `⌥⌘⇧9` if `⌘⇧9` is taken.
+  - Optional launch at login via `SMAppService`.
+  - No cloud uploads, no accounts, no telemetry.
+
+## How It Works
+
+### Taking a Screenshot
+
+1. Press **⌘⇧9** or left-click the PinchFrame viewfinder icon in the menu bar.
+   On first capture, macOS will ask for **Screen Recording** permission in System Settings.
+2. Click and drag to select a region on any display.
+   - Drag any side or corner to resize, or drag the interior to reposition.
+   - Pinch with two fingers on the trackpad to shrink or expand the frame.
+   - Point at a single edge and scroll across it with two fingers to adjust that edge precisely.
+3. Optionally pick an annotation tool (arrow, line, rectangle, highlighter, text) and ink color from the floating toolbar.
+4. Press **⌘C** (or click Copy) to copy the PNG to the clipboard, **⌘S** to save a PNG file, or **Esc** to cancel.
+
+### Recording a Video
+
+1. Press **⌘⇧9** and select the area you want to record.
+2. Toggle the microphone checkbox on the toolbar if you want to include voice audio (macOS will request **Microphone** permission the first time).
+3. Click the camera icon or press **⌘R** to start recording. A red outline marks the capture area, a floating timer shows elapsed time, and your pointer gets a soft glow (with a ring on click) in the video.
+4. Stop recording by clicking **Stop**, clicking the red stop icon in the menu bar, or pressing **⌘⇧9** again (or **⌥⌘⇧9** if using the fallback shortcut).
+5. In the preview window, press **⌘S** to save the MP4 or **⌘C** to copy the video file to the clipboard. Press **Esc** to discard after confirmation.
+
+> Clipboard copies of video point to a temporary file managed by PinchFrame until the next copy or app exit. Save the MP4 if you want to keep it permanently.
+
+### Shortcuts & Controls
+
+| Action | Shortcut / Gesture |
+|---|---|
+| Start capture / Stop recording | `⌘⇧9` (fallback `⌥⌘⇧9`) or left-click menu bar icon |
+| Open menu bar menu (launch at login, quit) | Right-click or Control-click menu bar icon |
+| Scale selection frame | Two-finger pinch on trackpad |
+| Nudge a single frame edge | Hover edge + two-finger swipe across it |
+| Undo last annotation | `⌘Z` |
+| Start video recording | `⌘R` |
+| Copy screenshot (PNG) or video (MP4 file) | `⌘C` |
+| Save screenshot (PNG) or video (MP4) | `⌘S` |
+| Cancel capture / Close preview | `Esc` |
+
+## Requirements
+
+- Mac with Apple silicon (`arm64`)
+- macOS 15.0 or later
+- Xcode with Swift 6 support (to build from source)
+
+## Building from Source
+
+Clone the repository and run the build script from the repository root:
+
+```sh
+python3 -B Native/build.py
+open Native/PinchFrame.app
+```
+
+By default, `Native/build.py` builds a Release bundle signed ad hoc (`-`), verifies the signature, and atomically installs `Native/PinchFrame.app`.
+
+### Keeping macOS Permissions Across Rebuilds
+
+Ad-hoc signatures change on every rebuild, which causes macOS to ask for Screen Recording and Microphone permissions again. To keep permissions across rebuilds, sign with a persistent local certificate from your Keychain:
+
+```sh
+PINCHFRAME_SIGN_IDENTITY="Your Local Signing Certificate" \
+PINCHFRAME_SIGN_CERT_HASH="<optional-sha1-fingerprint>" \
+python3 -B Native/build.py
+```
+
+### Direct `xcodebuild`
+
+You can also build directly without Python:
+
+```sh
+xcodebuild -project Native/PinchFrame.xcodeproj -scheme PinchFrame \
+  -configuration Release -destination 'generic/platform=macOS' \
+  -derivedDataPath Native/DerivedData CODE_SIGN_IDENTITY=- build
+open Native/DerivedData/Build/Products/Release/PinchFrame.app
+```
+
+## Testing & Quality Checks
+
+Run the standalone geometry, PNG export, and annotation alignment check (1× and 2× scale):
+
+```sh
+sh Native/Tests/check.sh
+```
+
+The repository also includes a full quality pipeline (Xcode Swift Testing suite on synthetic frames, formatting, SwiftLint, Periphery, Ruff, basedpyright, architecture boundary checks, and diff coverage):
+
+```sh
+make setup
+make check
+```
+
+All automated tests run on synthetic frames and isolated pasteboards — they do not request screen permissions, open system dialogs, or touch your running app.
+
+## Architecture
+
+- `Native/Sources/SelectionGeometry.swift` — Pure `CoreGraphics` geometry for hit-testing edges/corners, drag/pinch/scroll resizing, and pixel-exact cropping (verified standalone by `make arch`).
+- `Native/Sources/ScreenCapture.swift` — Multi-display capture via `ScreenCaptureKit` and PNG rendering.
+- `Native/Sources/CaptureOverlay.swift` & `CaptureView.swift` — Selection overlay, edge highlights, trackpad gestures, and interactive editing.
+- `Native/Sources/Annotation.swift` & `CaptureToolbar.swift` — Vector annotations and floating toolbar.
+- `Native/Sources/VideoRecording.swift` & `VideoPanels.swift` — `SCRecordingOutput` video recording, cursor highlight overlay, live timer, and `AVPlayerView` preview.
+- `Native/Sources/CaptureSession.swift` & `CaptureExport.swift` — Session state machine, clipboard, save panels, and temporary video lifecycle.
+- `Native/Sources/PinchFrame.swift` & `GlobalShortcut.swift` — Menu-bar entry point, login item, permissions, and Carbon global hotkeys.
+
+## License
+
+PinchFrame is released under the [MIT License](LICENSE).

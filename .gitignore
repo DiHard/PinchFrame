@@ -1,0 +1,17 @@
+.DS_Store
+__pycache__/
+xcuserdata/
+
+/Archive/
+/Native/.swift-build-*/
+/Native/DerivedData/
+/Native/*.app/
+
+/build/
+/.venv/
+/.coverage*
+/.pytest_cache/
+/.ruff_cache/
+/.complexipy_cache/
+/quality/js/node_modules/
+/.swiftlint-cache/

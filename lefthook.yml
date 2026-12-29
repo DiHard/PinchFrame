@@ -1,0 +1,22 @@
+# Хуки git (стандарт качества, раздел 8). Подключение: lefthook install
+# Линтер перед коммитом не запускается: его замечания разбирают при приведении,
+# а проверяет их pre-push.
+pre-commit:
+  commands:
+    format:
+      run: make fmt
+      stage_fixed: true
+    secrets:
+      run: gitleaks git --pre-commit --redact --staged --verbose
+
+pre-push:
+  commands:
+    check:
+      # проверять нужно то, что отправляется: незакоммиченные правки
+      # могли бы скрыть ошибку в отправляемом коммите
+      run: |
+        if [ -n "$(git status --porcelain)" ]; then
+          echo "Есть незакоммиченные изменения: закоммить их или отложи (git stash), затем отправляй." >&2
+          exit 1
+        fi
+        make check

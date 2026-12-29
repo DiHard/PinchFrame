@@ -1,0 +1,60 @@
+[project]
+name = "pinchframe-quality"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = []
+
+[tool.uv]
+package = false
+required-version = "==0.13.5"
+exclude-newer = "7 days"
+
+[dependency-groups]
+dev = [
+    "basedpyright",
+    "complexipy",
+    "diff-cover",
+    "lizard",
+    "pytest",
+    "pytest-cov",
+    "pytest-socket",
+    "ruff>=0.14.5",
+    "vulture",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["Native/Tests"]
+addopts = "--disable-socket --allow-unix-socket"
+markers = ["integration: tests requiring a local service"]
+
+[tool.coverage.run]
+branch = true
+source = ["Native"]
+omit = ["Native/Tests/*"]
+relative_files = true
+
+[tool.ruff]
+# Файлы стандарта переносятся без правок. В списке vulture имена не используются намеренно.
+extend-exclude = [
+    "whitelist.py", "build",
+    "scripts/check-baseline.py", "scripts/check-suppressions.py", "scripts/crap.py",
+]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "S", "UP", "C4", "SIM", "RUF", "ERA"]
+
+[tool.ruff.lint.per-file-ignores]
+# Скрипт сборки вызывает только xcodebuild и codesign по фиксированным аргументам без оболочки.
+"Native/build.py" = ["S603", "S607"]
+# Для вывода значений при ошибке pytest преобразует assert в тестах.
+"Native/Tests/test_*.py" = ["S101"]
+
+[tool.basedpyright]
+typeCheckingMode = "strict"
+include = ["Native", "quality"]
+exclude = ["whitelist.py", "**/__pycache__", "**/node_modules", "Native/DerivedData", "Native/PinchFrame.app"]
+venvPath = "."
+venv = ".venv"
+
+[tool.complexipy]
+max-complexity-allowed = 15

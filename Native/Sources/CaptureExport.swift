@@ -1,0 +1,114 @@
+import AppKit
+import OSLog
+import UniformTypeIdentifiers
+
+@MainActor
+protocol CaptureSavePanel: AnyObject {
+    func chooseDestination(_ completion: @escaping @MainActor (URL?) -> Void)
+    func cancelSave()
+}
+
+extension NSSavePanel: CaptureSavePanel {
+    func chooseDestination(_ completion: @escaping @MainActor (URL?) -> Void) {
+        begin { [weak self] choice in
+            completion(choice == .OK ? self?.url : nil)
+        }
+    }
+
+    func cancelSave() { cancel(nil) }
+}
+
+@MainActor
+struct CaptureDialogs {
+    var activate: () -> Void = { NSApp.activate() }
+    var runModal: (NSAlert) -> NSApplication.ModalResponse = { $0.runModal() }
+    var open: (URL) -> Void = { NSWorkspace.shared.open($0) }
+    var popUp: (NSMenu, NSButton) -> Void = { menu, button in
+        menu.popUp(positioning: nil, at: CGPoint(x: 0, y: button.bounds.minY), in: button)
+    }
+    var makeSavePanel: (String, UTType) -> any CaptureSavePanel = { name, type in
+        let panel = NSSavePanel()
+        panel.title = type == .png ? "Сохранить снимок" : "Сохранить видео"
+        panel.allowedContentTypes = [type]
+        panel.canCreateDirectories = true
+        panel.nameFieldStringValue = name
+        return panel
+    }
+}
+
+func captureName(_ title: String) -> String {
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.dateFormat = "yyyy-MM-dd HH.mm.ss"
+    return "\(title) \(formatter.string(from: .now))"
+}
+
+struct VideoFile: Sendable {
+    let url: URL
+
+    init() throws {
+        let manager = FileManager.default
+        let folder = manager.temporaryDirectory.appendingPathComponent("PinchFrame-\(UUID())")
+        try manager.createDirectory(at: folder, withIntermediateDirectories: false)
+        url = folder.appendingPathComponent(captureName("Запись экрана")).appendingPathExtension(
+            "mp4")
+    }
+
+    func save(to destination: URL) async throws {
+        let manager = FileManager.default
+        // Stage on the destination volume so an interrupted copy cannot overwrite an existing movie.
+        let staging = try manager.url(
+            for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: destination,
+            create: true)
+        defer { Self.remove(staging) }
+        let copy = staging.appendingPathComponent(url.lastPathComponent)
+        try manager.copyItem(at: url, to: copy)
+        var directory: ObjCBool = false
+        if manager.fileExists(atPath: destination.path, isDirectory: &directory) {
+            guard !directory.boolValue else { throw CocoaError(.fileWriteInvalidFileName) }
+            _ = try manager.replaceItemAt(destination, withItemAt: copy)
+        } else {
+            try manager.moveItem(at: copy, to: destination)
+        }
+    }
+
+    func discard() { Self.remove(url.deletingLastPathComponent()) }
+
+    private static func remove(_ directory: URL) {
+        do {
+            try FileManager.default.removeItem(at: directory)
+        } catch {
+            Logger().error("Temporary recording cleanup: \(error.localizedDescription)")
+        }
+    }
+}
+
+@MainActor
+final class CaptureClipboard {
+    private let board: NSPasteboard
+    private var lastVideo: VideoFile?
+
+    init(_ board: NSPasteboard) { self.board = board }
+
+    func copy(png: Data) throws {
+        let item = NSPasteboardItem()
+        item.setData(png, forType: .png)
+        try write(item)
+    }
+
+    func copy(video: VideoFile) throws {
+        guard FileManager.default.isReadableFile(atPath: video.url.path) else {
+            throw CocoaError(.fileReadNoSuchFile)
+        }
+        try write(video.url as NSURL)
+        // Finder and messaging apps may open the URL long after the preview closes.
+        lastVideo = video
+    }
+
+    private func write(_ item: any NSPasteboardWriting) throws {
+        board.clearContents()
+        guard board.writeObjects([item]) else { throw CaptureError.pasteboardUnavailable }
+        lastVideo?.discard()
+        lastVideo = nil
+    }
+}
