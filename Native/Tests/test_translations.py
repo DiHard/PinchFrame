@@ -42,8 +42,8 @@ def test_permission_requests_are_translated() -> None:
 
 
 def test_info_plist_lists_every_language() -> None:
-    # Xcode adds a folder only for the translations. Without this list macOS would take
-    # Russian for the only language of the app and show it to everyone.
+    # English texts are the keys, so the app has no folder for English. macOS 27 counts
+    # it as a language of the app anyway. The list makes sure older versions do too.
     catalog = json.loads((SOURCES / "Localizable.xcstrings").read_bytes())
     translations = {
         language
