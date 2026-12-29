@@ -41,6 +41,20 @@ def test_permission_requests_are_translated() -> None:
     assert russian("InfoPlist.xcstrings").keys() == requests
 
 
+def test_info_plist_lists_every_language() -> None:
+    # Xcode adds a folder only for the translations. Without this list macOS would take
+    # Russian for the only language of the app and show it to everyone.
+    catalog = json.loads((SOURCES / "Localizable.xcstrings").read_bytes())
+    translations = {
+        language
+        for entry in catalog["strings"].values()
+        for language in entry["localizations"]
+    }
+    info = plistlib.loads((SOURCES / "Info.plist").read_bytes())
+    languages = [catalog["sourceLanguage"], *sorted(translations)]
+    assert info["CFBundleLocalizations"] == languages
+
+
 def test_russian_texts_live_only_in_the_catalogs() -> None:
     code = {path.name: path.read_text("utf-8") for path in SOURCES.glob("*.swift")}
     assert not [name for name, text in code.items() if has_russian(text)]
