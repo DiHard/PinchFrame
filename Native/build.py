@@ -68,6 +68,8 @@ def build() -> None:
                 "-derivedDataPath",
                 build_directory,
                 "COMPILER_INDEX_STORE_ENABLE=NO",
+                # Debug symbols would put folder names of this Mac into the release.
+                "GCC_GENERATE_DEBUGGING_SYMBOLS=NO",
                 "build",
             ],
             check=True,
