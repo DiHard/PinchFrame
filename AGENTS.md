@@ -102,6 +102,7 @@ PinchFrame — лёгкое нативное приложение для macOS (
 - Разрешение macOS проверяет `ScreenshotApplication.startCapture` в `PinchFrame.swift`. Там же настраиваются кнопка в строке меню и автозапуск. Глобальные сочетания клавиш задаёт `GlobalShortcut.swift`, команды редактора и просмотра — `ToolbarAction.shortcut` в `CaptureToolbar.swift`.
 - За переходы между выделением, записью и просмотром отвечает `CaptureSession.swift`. Настройки видео и остановка записи находятся в `VideoRecording.swift`, окна записи и просмотра — в `VideoPanels.swift`, буфер обмена, диалоги и временные файлы — в `CaptureExport.swift`.
 - В `VideoRecording.swift` подключай `SCRecordingOutput` до вызова `startCapture`. Передавай MP4 на просмотр и экспорт только после `recordingOutputDidFinishRecording`. К моменту остановки захвата файл ещё может записываться.
+- Тексты интерфейса пиши в коде по-английски через `String(localized:)`, русский перевод добавляй в `Localizable.xcstrings`, а перевод запросов разрешений из `Info.plist` — в `InfoPlist.xcstrings`. Пропущенный перевод найдёт `Native/Tests/test_translations.py`.
 - Проверка подписи и атомарная замена рабочей сборки — только `Native/build.py`.
 - Раз в месяц при работе над проектом запускай `make risks`, разбирай самые рискованные функции и обновляй журнал. Пороги и списки исключений без согласования не расширяй.
 

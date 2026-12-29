@@ -360,8 +360,8 @@ extension CaptureView: NSTextFieldDelegate {
             y: max(8, min(point.y, bounds.maxY - 36)))
         let field = NSTextField(
             frame: CGRect(origin: origin, size: CGSize(width: width, height: 28)))
-        field.placeholderString = "Введите текст"
-        field.setAccessibilityLabel("Текст на снимке")
+        field.placeholderString = String(localized: "Enter text")
+        field.setAccessibilityLabel(String(localized: "Text on the screenshot"))
         field.isBezeled = true
         field.drawsBackground = true
         field.font = .systemFont(ofSize: 15)

@@ -139,7 +139,7 @@ final class TestDialogs {
             popUp: { menu, _ in self.menu = menu },
             makeSavePanel: { name, type in
                 #expect(type == .png)
-                #expect(name.hasPrefix("Снимок экрана "))
+                #expect(name.hasPrefix("Screenshot "))
                 #expect(name.hasSuffix(".png"))
                 let panel = TestSavePanel()
                 self.panels.append(panel)

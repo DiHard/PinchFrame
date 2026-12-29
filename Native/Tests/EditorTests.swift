@@ -76,12 +76,12 @@ private struct Editor {
     let copy = try key(kVK_ANSI_C, "c", in: editor.window)
     #expect(!editor.view.handleKey(copy))
     editor.session.captureViewRequestedCopy(editor.view)
-    #expect(editor.dialogs.errors == ["Выделите область экрана."])
+    #expect(editor.dialogs.errors == ["Select an area of the screen."])
     #expect(editor.window.isVisible)
     #expect(editor.board.data(forType: .png) == nil)
 
     try editor.selectArea()
-    try editor.click("Линия")
+    try editor.click("Line")
     try drag(in: editor.view, from: CGPoint(x: 80, y: 80), to: CGPoint(x: 180, y: 80))
     let expected = try editor.view.png()
     let line = try editor.pixel(90, 40)
@@ -98,9 +98,9 @@ func paletteAndUndoPreserveOlderShapesInThePNG(scale: Int) throws {
     defer { editor.close() }
     try editor.selectArea()
     let blank = try editor.view.png()
-    let undo = try editor.button("Отменить (⌘Z)")
+    let undo = try editor.button("Undo (⌘Z)")
     #expect(!undo.isEnabled)
-    try editor.click("Прямоугольник")
+    try editor.click("Rectangle")
     try drag(in: editor.view, from: CGPoint(x: 250, y: 170), to: CGPoint(x: 100, y: 70))
     let rectangle = try editor.view.png()
     #expect(undo.isEnabled)
@@ -108,20 +108,20 @@ func paletteAndUndoPreserveOlderShapesInThePNG(scale: Int) throws {
     #expect(border.redComponent > 0.8 && border.greenComponent < 0.4)
     #expect(try editor.pixel(90 * scale, 50 * scale).greenComponent > 0.95)
 
-    try editor.click("Цвет — красный")
+    try editor.click("Color: red")
     let palette = try #require(editor.dialogs.menu)
     #expect(
         palette.items.map(\.title) == [
-            "Красный", "Оранжевый", "Жёлтый", "Зелёный", "Синий", "Белый", "Чёрный"
+            "Red", "Orange", "Yellow", "Green", "Blue", "White", "Black"
         ])
     #expect(palette.items.allSatisfy { $0.image != nil })
-    #expect(palette.items.filter { $0.state == .on }.map(\.title) == ["Красный"])
-    let blue = try #require(palette.item(withTitle: "Синий"))
+    #expect(palette.items.filter { $0.state == .on }.map(\.title) == ["Red"])
+    let blue = try #require(palette.item(withTitle: "Blue"))
     palette.performActionForItem(at: palette.index(of: blue))
-    try editor.click("Цвет — синий")
+    try editor.click("Color: blue")
     let newPalette = try #require(editor.dialogs.menu)
-    #expect(newPalette.items.filter { $0.state == .on }.map(\.title) == ["Синий"])
-    try editor.click("Стрелка")
+    #expect(newPalette.items.filter { $0.state == .on }.map(\.title) == ["Blue"])
+    try editor.click("Arrow")
     try drag(in: editor.view, from: CGPoint(x: 120, y: 110), to: CGPoint(x: 220, y: 110))
     let shaft = try editor.pixel(100 * scale, 70 * scale)
     let head = try editor.pixel(161 * scale, 75 * scale)
@@ -131,7 +131,7 @@ func paletteAndUndoPreserveOlderShapesInThePNG(scale: Int) throws {
     let event = try key(kVK_ANSI_Z, "z", in: editor.window)
     #expect(editor.window.performKeyEquivalent(with: event))
     #expect(try editor.view.png() == rectangle)
-    try editor.click("Отменить (⌘Z)")
+    try editor.click("Undo (⌘Z)")
     #expect(try editor.view.png() == blank)
     #expect(!undo.isEnabled)
 }
@@ -140,7 +140,7 @@ func paletteAndUndoPreserveOlderShapesInThePNG(scale: Int) throws {
     let editor = try Editor()
     defer { editor.close() }
     try editor.selectArea()
-    try editor.click("Маркер")
+    try editor.click("Highlighter")
     let point = CGPoint(x: 100, y: 60)
     try drag(in: editor.view, from: point, to: point)
     let dot = try editor.pixel(50, 20)
@@ -150,7 +150,7 @@ func paletteAndUndoPreserveOlderShapesInThePNG(scale: Int) throws {
     try drag(in: editor.view, from: CGPoint(x: 110, y: 90), to: CGPoint(x: 700, y: 90))
     #expect(try editor.pixel(299, 50) == dot)
     try expectPNG(in: editor.view, width: 300, height: 160)
-    try editor.click("Отменить (⌘Z)")
+    try editor.click("Undo (⌘Z)")
     #expect(try editor.pixel(50, 20) == dot)
     #expect(try editor.pixel(299, 50).greenComponent > 0.95)
 }
@@ -161,7 +161,7 @@ func returnRendersTrimmedTextAtTheClickAndUndoRemovesIt(scale: Int) throws {
     defer { editor.close() }
     try editor.selectArea()
     let blank = try editor.view.png()
-    try editor.click("Текст")
+    try editor.click("Text")
     let field = try editor.type("   АБ  ")
     let input = try #require(field.currentEditor() as? NSTextView)
     let other = #selector(NSResponder.moveRight(_:))
@@ -183,7 +183,7 @@ func returnRendersTrimmedTextAtTheClickAndUndoRemovesIt(scale: Int) throws {
         }
     }
     #expect(redPixels > 20 * scale * scale)
-    try editor.click("Отменить (⌘Z)")
+    try editor.click("Undo (⌘Z)")
     #expect(try editor.view.png() == blank)
     let second = try editor.type("АБ")
     editor.view.controlTextDidEndEditing(
@@ -196,7 +196,7 @@ func returnRendersTrimmedTextAtTheClickAndUndoRemovesIt(scale: Int) throws {
     defer { editor.close() }
     try editor.selectArea()
     let original = try editor.view.png()
-    try editor.click("Текст")
+    try editor.click("Text")
     let field = try editor.type("Не сохранять")
     let cancel = try key(kVK_Escape, "\u{1B}", in: editor.window)
     #expect(editor.view.handleKey(cancel))
@@ -204,8 +204,8 @@ func returnRendersTrimmedTextAtTheClickAndUndoRemovesIt(scale: Int) throws {
     #expect(field.superview == nil)
     #expect(try editor.view.png() == original)
     _ = try editor.type("   ")
-    try editor.click("Рамка")
-    #expect(try !editor.button("Отменить (⌘Z)").isEnabled)
+    try editor.click("Selection")
+    #expect(try !editor.button("Undo (⌘Z)").isEnabled)
     #expect(try editor.view.png() == original)
     #expect(editor.view.handleKey(cancel))
     #expect(!editor.window.isVisible)
@@ -271,7 +271,7 @@ func returnRendersTrimmedTextAtTheClickAndUndoRemovesIt(scale: Int) throws {
     view.mouseUp(with: try mouse(.leftMouseUp, at: edge, in: view))
     view.mouseExited(with: exited)
     #expect(try !highlighted())
-    try editor.click("Закрыть (Esc)")
+    try editor.click("Close (Esc)")
     #expect(!editor.window.isVisible)
 }
 
@@ -279,14 +279,14 @@ func returnRendersTrimmedTextAtTheClickAndUndoRemovesIt(scale: Int) throws {
     let editor = try Editor()
     defer { editor.close() }
     try editor.selectArea()
-    try editor.click("Сохранить PNG (⌘S)")
+    try editor.click("Save PNG (⌘S)")
     let cancel = try #require(editor.dialogs.panels.first?.completion)
     editor.session.captureViewRequestedCopy(editor.view)
     #expect(editor.board.data(forType: .png) == nil)
     cancel(nil)
     #expect(editor.window.isVisible)
     let expected = try editor.view.png()
-    try editor.click("Копировать (⌘C)")
+    try editor.click("Copy (⌘C)")
     #expect(editor.board.data(forType: .png) == expected)
     #expect(!editor.window.isVisible)
     #expect(editor.dialogs.errors.isEmpty)
@@ -296,8 +296,8 @@ func returnRendersTrimmedTextAtTheClickAndUndoRemovesIt(scale: Int) throws {
     let editor = try Editor()
     defer { editor.close() }
     try editor.selectArea()
-    let button = try editor.button("Текст")
-    let selection = try editor.button("Рамка")
+    let button = try editor.button("Text")
+    let selection = try editor.button("Selection")
     button.updateTrackingAreas()
     button.updateTrackingAreas()
     #expect(button.trackingAreas.filter { $0.owner === button }.count == 1)
@@ -315,7 +315,7 @@ func returnRendersTrimmedTextAtTheClickAndUndoRemovesIt(scale: Int) throws {
     button.mouseExited(with: try mouse(.mouseExited, at: .zero, in: editor.view))
     #expect(button.layer?.backgroundColor == background)
     #expect(selection.layer?.backgroundColor == active)
-    try editor.click("Текст")
+    try editor.click("Text")
     #expect(button.layer?.backgroundColor == active)
     #expect(selection.layer?.backgroundColor == background)
 }

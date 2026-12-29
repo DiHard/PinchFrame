@@ -6,12 +6,12 @@ enum CaptureTool: CaseIterable {
 
     var title: String {
         switch self {
-        case .selection: "Рамка"
-        case .arrow: "Стрелка"
-        case .line: "Линия"
-        case .rectangle: "Прямоугольник"
-        case .marker: "Маркер"
-        case .text: "Текст"
+        case .selection: String(localized: "Selection")
+        case .arrow: String(localized: "Arrow")
+        case .line: String(localized: "Line")
+        case .rectangle: String(localized: "Rectangle")
+        case .marker: String(localized: "Highlighter")
+        case .text: String(localized: "Text")
         }
     }
 
@@ -32,13 +32,13 @@ enum InkColor: CaseIterable {
 
     var title: String {
         switch self {
-        case .red: "Красный"
-        case .orange: "Оранжевый"
-        case .yellow: "Жёлтый"
-        case .green: "Зелёный"
-        case .blue: "Синий"
-        case .white: "Белый"
-        case .black: "Чёрный"
+        case .red: String(localized: "Red")
+        case .orange: String(localized: "Orange")
+        case .yellow: String(localized: "Yellow")
+        case .green: String(localized: "Green")
+        case .blue: String(localized: "Blue")
+        case .white: String(localized: "White")
+        case .black: String(localized: "Black")
         }
     }
 

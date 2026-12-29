@@ -10,22 +10,22 @@ import Testing
     let session = try #require(app.session)
     let toolbar = try #require(view.subviews.compactMap { $0 as? CaptureToolbar }.first)
     let buttons = toolbar.subviews.flatMap(\.subviews).compactMap { $0 as? NSButton }
-    let checkbox = try #require(buttons.first { $0.title == "Голос" })
-    let camera = try #require(buttons.first { $0.toolTip?.contains("Записать видео") == true })
+    let checkbox = try #require(buttons.first { $0.title == "Voice" })
+    let camera = try #require(buttons.first { $0.toolTip?.contains("Record video") == true })
     #expect(checkbox.state == .on)
-    #expect(camera.toolTip == "Записать видео с голосом (⌘R)")
+    #expect(camera.toolTip == "Record video with voice (⌘R)")
 
     checkbox.performClick(nil)
     #expect(checkbox.state == .off)
     #expect(!desktop.desktop.recordMicrophone)
-    #expect(camera.toolTip == "Записать видео без звука (⌘R)")
+    #expect(camera.toolTip == "Record video without sound (⌘R)")
 
     desktop.desktop.microphoneStatus = .denied
     camera.performClick(nil)
     let silent = try #require(session.recording)
     await silent.setup?.value
     #expect(desktop.region?.configuration.captureMicrophone == false)
-    #expect(silent.indicator.microphoneIcon.toolTip == "Запись без звука")
+    #expect(silent.indicator.microphoneIcon.toolTip == "Recording without sound")
     #expect(desktop.includedWindows == silent.indicator.includedWindowIDs)
     #expect(desktop.includedWindows?.count == 1)
     #expect(desktop.dialogs.isEmpty)
@@ -51,7 +51,7 @@ import Testing
     let leftToolbar = try #require(leftView.subviews.compactMap { $0 as? CaptureToolbar }.first)
     let leftBox = try #require(
         leftToolbar.subviews.flatMap(\.subviews).compactMap { $0 as? NSButton }.first {
-            $0.title == "Голос"
+            $0.title == "Voice"
         })
     leftBox.performClick(nil)
     #expect(!saved)
@@ -69,7 +69,7 @@ import Testing
 
     session.captureViewRequestedRecording(view)
     #expect(session.recording == nil)
-    #expect(desktop.dialogs == ["Разрешите доступ к микрофону"])
+    #expect(desktop.dialogs == ["Allow microphone access"])
     #expect(
         desktop.desktop.opened.map(\.absoluteString) == [
             "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone"
@@ -96,7 +96,7 @@ import Testing
     let recording = try #require(session.recording)
     await recording.setup?.value
     #expect(desktop.region?.configuration.captureMicrophone == true)
-    #expect(recording.indicator.microphoneIcon.toolTip == "Запись с голосом")
+    #expect(recording.indicator.microphoneIcon.toolTip == "Recording with voice")
     #expect(recording.indicator.cursorHighlight.panel.isVisible)
     recording.stop()
     #expect(!recording.indicator.cursorHighlight.panel.isVisible)

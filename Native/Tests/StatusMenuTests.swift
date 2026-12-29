@@ -70,7 +70,7 @@ final class TestStatus: LoginItem {
     }
     #expect(status.button.target === app)
     #expect(status.button.image?.isTemplate == true)
-    #expect(status.button.toolTip == "PinchFrame · Выделить область")
+    #expect(status.button.toolTip == "PinchFrame · Select Area")
     #expect(status.button.contentTintColor == nil)
     #expect(!app.handleMenuClick(try status.event(.leftMouseDown)))
     #expect(!app.handleMenuClick(try TestStatus().event(.rightMouseDown)))
@@ -79,7 +79,7 @@ final class TestStatus: LoginItem {
     let menu = try #require(status.menu)
     #expect(
         menu.items.map(\.title) == [
-            "Выделить область", "", "Запускать при входе", "", "Завершить PinchFrame"
+            "Select Area", "", "Launch at Login", "", "Quit PinchFrame"
         ])
     #expect(menu.items.filter(\.isSeparatorItem).count == 2)
     #expect(menu.items.filter { !$0.isSeparatorItem }.allSatisfy { $0.target === app })
@@ -88,7 +88,7 @@ final class TestStatus: LoginItem {
     #expect(capture.keyEquivalentModifierMask == [.command, .shift])
     #expect(desktop.requests == 0)
     menu.performActionForItem(at: 0)
-    #expect(desktop.alerts == ["Разрешите захват экрана"])
+    #expect(desktop.alerts == ["Allow screen recording"])
     #expect(desktop.opened.isEmpty)
     desktop.alertResponse = .alertFirstButtonReturn
     try status.click(.leftMouseUp)
@@ -118,7 +118,7 @@ func menuReflectsTheShortcutThatActuallyRegistered(fallbackAvailable: Bool) thro
     if fallbackAvailable {
         #expect(capture.keyEquivalentModifierMask == [.command, .shift, .option])
     }
-    let change = try #require(menu.item(withTitle: "Использовать ⌘⇧9"))
+    let change = try #require(menu.item(withTitle: "Use ⌘⇧9"))
     desktop.busy.remove(.standard)
     menu.performActionForItem(at: menu.index(of: change))
     let refreshed = try status.openMenu()
@@ -139,7 +139,7 @@ func menuReflectsTheShortcutThatActuallyRegistered(fallbackAvailable: Bool) thro
     }
     func toggle(expected: NSControl.StateValue) throws {
         let menu = try status.openMenu()
-        let login = try #require(menu.item(withTitle: "Запускать при входе"))
+        let login = try #require(menu.item(withTitle: "Launch at Login"))
         #expect(login.state == expected)
         menu.performActionForItem(at: menu.index(of: login))
     }
@@ -150,6 +150,6 @@ func menuReflectsTheShortcutThatActuallyRegistered(fallbackAvailable: Bool) thro
     status.registrationFails = true
     try toggle(expected: .off)
     #expect(status.status == .notRegistered)
-    #expect(desktop.alerts == ["Автозапуск не изменился"])
-    #expect(try status.openMenu().item(withTitle: "Запускать при входе")?.state == .off)
+    #expect(desktop.alerts == ["Could not change Launch at Login"])
+    #expect(try status.openMenu().item(withTitle: "Launch at Login")?.state == .off)
 }

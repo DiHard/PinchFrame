@@ -107,11 +107,11 @@ final class TestDesktop {
     #expect(desktop.requests == 0)
 
     app.switchToStandardShortcut()
-    #expect(desktop.alerts == ["Сочетание ⌘⇧9 уже занято"])
+    #expect(desktop.alerts == ["The shortcut ⌘⇧9 is already in use"])
     #expect(desktop.released.isEmpty)
     #expect(shortcut.handle(fallback) == noErr)
     #expect(desktop.requests == 1)
-    #expect(desktop.alerts.last == "Разрешите захват экрана")
+    #expect(desktop.alerts.last == "Allow screen recording")
     #expect(app.captureTask == nil)
 
     desktop.busy.remove(.standard)
@@ -194,7 +194,7 @@ final class TestDesktop {
     app.startCapture()
     #expect(desktop.requests == 1)
     #expect(app.captureTask == nil)
-    #expect(desktop.alerts == ["Разрешите захват экрана"])
+    #expect(desktop.alerts == ["Allow screen recording"])
 
     desktop.grantOnRequest = true
     for _ in 0..<2 {
@@ -208,7 +208,7 @@ final class TestDesktop {
     #expect(desktop.requests == 3)
     #expect(
         desktop.alerts == [
-            "Разрешите захват экрана", "Разрешите захват экрана", "Не удалось сделать снимок"
+            "Allow screen recording", "Allow screen recording", "Could not take the screenshot"
         ])
 }
 

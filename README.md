@@ -41,6 +41,7 @@ Instead of hunting for tiny resize handles, PinchFrame lets you drag any edge or
   - Lives in the menu bar (`LSUIElement`) and keeps your active app's focus intact during capture.
   - Global shortcut `⌘⇧9` with automatic fallback to `⌥⌘⇧9` if `⌘⇧9` is taken.
   - Optional launch at login via `SMAppService`.
+  - English and Russian interface that follows your Mac's language.
   - No cloud uploads, no accounts, no telemetry.
 
 ## Install
@@ -68,7 +69,7 @@ To update, download the new version and replace the old one in Applications. mac
 ### Recording a Video
 
 1. Press **⌘⇧9** and select the area you want to record.
-2. Toggle the microphone checkbox on the toolbar if you want to include voice audio (macOS will request **Microphone** permission the first time).
+2. Toggle the **Voice** checkbox on the toolbar to include or skip microphone audio (macOS will request **Microphone** permission the first time).
 3. Click the camera icon or press **⌘R** to start recording. A red outline marks the capture area, a floating timer shows elapsed time, and your pointer gets a soft glow (with a ring on click) in the video.
 4. Stop recording by clicking **Stop**, clicking the red stop icon in the menu bar, or pressing **⌘⇧9** again (or **⌥⌘⇧9** if using the fallback shortcut).
 5. In the preview window, press **⌘S** to save the MP4 or **⌘C** to copy the video file to the clipboard. Press **Esc** to discard after confirmation.
@@ -93,8 +94,6 @@ To update, download the new version and replace the old one in Applications. mac
 
 - Mac with Apple silicon (`arm64`)
 - macOS 15.0 or later
-
-The app's interface is in Russian.
 
 ## Building from Source
 
@@ -154,6 +153,7 @@ All automated tests run on synthetic frames and isolated pasteboards — they do
 - `Native/Sources/VideoRecording.swift` & `VideoPanels.swift` — `SCRecordingOutput` video recording, cursor highlight overlay, live timer, and `AVPlayerView` preview.
 - `Native/Sources/CaptureSession.swift` & `CaptureExport.swift` — Session state machine, clipboard, save panels, and temporary video lifecycle.
 - `Native/Sources/PinchFrame.swift` & `GlobalShortcut.swift` — Menu-bar entry point, login item, permissions, and Carbon global hotkeys.
+- `Native/Sources/Localizable.xcstrings` — Russian translation of the interface; the English texts live in the code.
 - `Native/Installer` — Layout and background of the disk image window.
 
 ## License

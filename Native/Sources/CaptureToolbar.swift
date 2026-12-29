@@ -110,13 +110,16 @@ final class CaptureToolbar: NSView {
             }
         }
         addSeparator()
-        colorButton = addButton("Цвет", symbol: "square.fill") { [weak self] in self?.chooseColor()
+        colorButton = addButton(String(localized: "Color"), symbol: "square.fill") { [weak self] in
+            self?.chooseColor()
         }
-        undoButton = addButton("Отменить (⌘Z)", symbol: "arrow.uturn.backward") { [weak self] in
-            self?.perform(.undo)
-        }
+        undoButton = addButton(
+            String(localized: "Undo (⌘Z)"), symbol: "arrow.uturn.backward"
+        ) { [weak self] in self?.perform(.undo) }
         addSeparator()
-        let record = addButton("Записать видео без звука (⌘R)", symbol: "video") { [weak self] in
+        let record = addButton(
+            String(localized: "Record video without sound (⌘R)"), symbol: "video"
+        ) { [weak self] in
             self?.perform(.record)
         }
         recordButton = record
@@ -127,11 +130,12 @@ final class CaptureToolbar: NSView {
 
     private func addMicrophoneCheckbox() {
         let checkbox = NSButton(
-            checkboxWithTitle: "Голос", target: self, action: #selector(toggleMicrophone(_:)))
+            checkboxWithTitle: String(localized: "Voice"), target: self,
+            action: #selector(toggleMicrophone(_:)))
         checkbox.font = .systemFont(ofSize: 12, weight: .medium)
         checkbox.controlSize = .small
-        checkbox.toolTip = "Записывать голос с микрофона"
-        checkbox.setAccessibilityLabel("Записывать голос с микрофона")
+        checkbox.toolTip = String(localized: "Record voice from the microphone")
+        checkbox.setAccessibilityLabel(String(localized: "Record voice from the microphone"))
         checkbox.translatesAutoresizingMaskIntoConstraints = false
         checkbox.heightAnchor.constraint(equalToConstant: ToolbarMetrics.buttonSize).isActive = true
         stack.addArrangedSubview(checkbox)
@@ -145,20 +149,21 @@ final class CaptureToolbar: NSView {
 
     private func addExportButtons(video: Bool) {
         let copy = addButton(
-            "Копировать", symbol: "document.on.document", width: 110, showTitle: true
+            String(localized: "Copy"), symbol: "document.on.document", width: 110, showTitle: true
         ) { [weak self] in
             self?.perform(.copy)
         }
-        copy.toolTip = "Копировать (⌘C)"
+        copy.toolTip = String(localized: "Copy (⌘C)")
         copy.emphasized = true
         let save = addButton(
-            video ? "Сохранить…" : "Сохранить PNG (⌘S)", symbol: "tray.and.arrow.down",
+            video ? String(localized: "Save…") : String(localized: "Save PNG (⌘S)"),
+            symbol: "tray.and.arrow.down",
             width: video ? 118 : ToolbarMetrics.buttonSize, showTitle: video
         ) { [weak self] in self?.perform(.save) }
-        addButton("Закрыть (Esc)", symbol: "xmark") { [weak self] in
+        addButton(String(localized: "Close (Esc)"), symbol: "xmark") { [weak self] in
             self?.perform(.cancel)
         }
-        if video { save.toolTip = "Сохранить MP4 (⌘S)" }
+        if video { save.toolTip = String(localized: "Save MP4 (⌘S)") }
     }
 
     @available(*, unavailable)
@@ -167,18 +172,21 @@ final class CaptureToolbar: NSView {
     func update(tool: CaptureTool, ink: InkColor, canUndo: Bool, recordMicrophone: Bool) {
         for (item, button) in tools {
             button.selected = item == tool
-            button.setAccessibilityValue(item == tool ? "Выбран" : "Доступен")
+            button.setAccessibilityValue(
+                item == tool ? String(localized: "Selected") : String(localized: "Available"))
         }
         if self.ink != ink {
             colorButton?.image = swatch(ink)
-            colorButton?.toolTip = "Цвет — \(ink.title.lowercased())"
+            colorButton?.toolTip = String(localized: "Color: \(ink.title.lowercased())")
             colorButton?.setAccessibilityValue(ink.title)
         }
         self.ink = ink
         undoButton?.isEnabled = canUndo
         microphoneButton?.state = recordMicrophone ? .on : .off
         let recordTitle =
-            recordMicrophone ? "Записать видео с голосом (⌘R)" : "Записать видео без звука (⌘R)"
+            recordMicrophone
+            ? String(localized: "Record video with voice (⌘R)")
+            : String(localized: "Record video without sound (⌘R)")
         recordButton?.toolTip = recordTitle
         recordButton?.setAccessibilityLabel(recordTitle)
     }

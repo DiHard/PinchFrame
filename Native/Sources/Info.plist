@@ -25,6 +25,6 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>PinchFrame записывает голос с микрофона во время записи видео с экрана.</string>
+	<string>PinchFrame records your voice while it records a video of the screen.</string>
 </dict>
 </plist>

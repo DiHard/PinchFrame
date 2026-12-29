@@ -19,8 +19,8 @@ struct CaptureOverlay {
 
         guard let selection, !selection.isEmpty else {
             drawBadge(
-                "Перетащите, чтобы выделить область  ·  Esc для отмены", centeredAt: bounds.midX,
-                y: 26)
+                String(localized: "Drag to select an area  ·  Esc to cancel"),
+                centeredAt: bounds.midX, y: 26)
             return
         }
 

@@ -8,12 +8,13 @@ enum CaptureError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .displayUnavailable: "Экран изменился. Запустите захват ещё раз."
-        case .invalidSelection: "Выделите область экрана."
-        case .pngEncoding: "Не удалось подготовить изображение PNG."
+        case .displayUnavailable:
+            String(localized: "The display has changed. Start the capture again.")
+        case .invalidSelection: String(localized: "Select an area of the screen.")
+        case .pngEncoding: String(localized: "Could not prepare the PNG image.")
         case .pasteboardUnavailable:
-            "Не удалось скопировать в буфер обмена. Попробуйте сохранить файл."
-        case .videoTooSmall: "Увеличьте область записи хотя бы до 16 × 16 пикселей."
+            String(localized: "Could not copy to the clipboard. Try saving to a file instead.")
+        case .videoTooSmall: String(localized: "Make the recording area at least 16 × 16 pixels.")
         }
     }
 }

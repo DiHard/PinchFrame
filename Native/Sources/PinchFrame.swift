@@ -118,9 +118,9 @@ final class ScreenshotApplication: NSObject, NSApplicationDelegate {
     }
 
     private var captureTitle: String {
-        if session?.recording != nil { return "Остановить запись" }
-        if session?.preview != nil { return "Показать видео" }
-        return "Выделить область"
+        if session?.recording != nil { return String(localized: "Stop Recording") }
+        if session?.preview != nil { return String(localized: "Show Video") }
+        return String(localized: "Select Area")
     }
 
     private func updateStatus() {
@@ -170,13 +170,14 @@ final class ScreenshotApplication: NSObject, NSApplicationDelegate {
             capture.keyEquivalentModifierMask = active.modifiers
         }
         if shortcut?.active != .standard {
-            addMenuItem("Использовать ⌘⇧9", action: #selector(switchToStandardShortcut))
+            addMenuItem(String(localized: "Use ⌘⇧9"), action: #selector(switchToStandardShortcut))
         }
         menu.addItem(.separator())
-        let login = addMenuItem("Запускать при входе", action: #selector(toggleLoginItem))
+        let login = addMenuItem(
+            String(localized: "Launch at Login"), action: #selector(toggleLoginItem))
         login.state = system.loginItem().status == .enabled ? .on : .off
         menu.addItem(.separator())
-        addMenuItem("Завершить PinchFrame", action: #selector(quit))
+        addMenuItem(String(localized: "Quit PinchFrame"), action: #selector(quit))
 
         button.highlight(true)
         system.dialogs.popUp(menu, button)
@@ -225,7 +226,9 @@ final class ScreenshotApplication: NSObject, NSApplicationDelegate {
                 if !self.system.hasAccess() {
                     self.showScreenAccessHelp()
                 } else {
-                    self.showAlert("Не удалось сделать снимок", detail: error.localizedDescription)
+                    self.showAlert(
+                        String(localized: "Could not take the screenshot"),
+                        detail: error.localizedDescription)
                 }
             }
         }
@@ -233,11 +236,11 @@ final class ScreenshotApplication: NSObject, NSApplicationDelegate {
 
     private func showScreenAccessHelp() {
         let alert = NSAlert()
-        alert.messageText = "Разрешите захват экрана"
+        alert.messageText = String(localized: "Allow screen recording")
         alert.informativeText =
-            "В Системных настройках разрешите PinchFrame запись экрана. Затем снова запустите захват."
-        alert.addButton(withTitle: "Открыть настройки")
-        alert.addButton(withTitle: "Закрыть")
+            String(localized: "Turn on PinchFrame in System Settings, then try again.")
+        alert.addButton(withTitle: String(localized: "Open Settings"))
+        alert.addButton(withTitle: String(localized: "Close"))
         system.dialogs.activate()
         let settings =
             "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"
@@ -250,8 +253,8 @@ final class ScreenshotApplication: NSObject, NSApplicationDelegate {
     @objc func switchToStandardShortcut() {
         if shortcut?.register(.standard) != true {
             showAlert(
-                "Сочетание ⌘⇧9 уже занято",
-                detail: "Освободите сочетание клавиш и попробуйте снова.")
+                String(localized: "The shortcut ⌘⇧9 is already in use"),
+                detail: String(localized: "Free up the shortcut and try again."))
         }
     }
 
@@ -263,7 +266,11 @@ final class ScreenshotApplication: NSObject, NSApplicationDelegate {
             } else {
                 try service.register()
             }
-        } catch { showAlert("Автозапуск не изменился", detail: error.localizedDescription) }
+        } catch {
+            showAlert(
+                String(localized: "Could not change Launch at Login"),
+                detail: error.localizedDescription)
+        }
     }
 
     private func showAlert(_ title: String, detail: String) {

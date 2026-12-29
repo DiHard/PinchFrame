@@ -93,7 +93,7 @@ final class VideoDesktop: RecordingStream {
         }
         system.clipboard = CaptureClipboard(board)
         system.dialogs.makeSavePanel = { name, type in
-            #expect(name.hasPrefix("Запись экрана "))
+            #expect(name.hasPrefix("Screen Recording "))
             #expect(name.hasSuffix(".mp4"))
             #expect(type == .mpeg4Movie)
             let panel = TestSavePanel()
@@ -168,7 +168,7 @@ final class VideoDesktop: RecordingStream {
     let toolbar = try #require(view.subviews.compactMap { $0 as? CaptureToolbar }.first)
     let camera = try #require(
         toolbar.subviews.flatMap(\.subviews).compactMap { $0 as? NSButton }.first {
-            $0.toolTip?.contains("Записать видео") == true
+            $0.toolTip?.contains("Record video") == true
         })
     #expect(camera.image != nil)
     #expect(!toolbar.isHidden)
@@ -233,7 +233,7 @@ final class VideoDesktop: RecordingStream {
     #expect(!FileManager.default.fileExists(atPath: preview.file.url.path))
     #expect(app.session == nil)
     #expect(app.applicationShouldTerminate(NSApp) == .terminateNow)
-    #expect(desktop.dialogs == Array(repeating: "Удалить запись без сохранения?", count: 2))
+    #expect(desktop.dialogs == Array(repeating: "Delete the recording without saving?", count: 2))
     #expect(desktop.stops == 1)
 }
 
@@ -335,7 +335,7 @@ func recordingErrorsRestoreTheSelectionAndRemovePartialFiles(at failure: String)
     }
     try await until { !session.hasVideo }
     #expect(view.window?.isVisible == true)
-    #expect(desktop.dialogs == ["Не удалось записать видео"])
+    #expect(desktop.dialogs == ["Could not record the video"])
     #expect(
         !FileManager.default.fileExists(atPath: recording.file.url.deletingLastPathComponent().path)
     )
@@ -354,25 +354,25 @@ func recordingErrorsRestoreTheSelectionAndRemovePartialFiles(at failure: String)
     }
     let recording = try await desktop.start(app)
     try await until { recording.indicator.time.stringValue.contains(":") }
-    #expect(status.button.toolTip == "PinchFrame · Остановить запись")
+    #expect(status.button.toolTip == "PinchFrame · Stop Recording")
     #expect(status.button.contentTintColor == CapturePalette.recording)
     #expect(!app.handleMenuClick(try status.event(.rightMouseDown)))
-    #expect(try status.openMenu().items.first?.title == "Остановить запись")
+    #expect(try status.openMenu().items.first?.title == "Stop Recording")
     try status.click(.leftMouseUp)
     let preview = try await desktop.finish(recording, app: app)
     #expect(desktop.stops == 1)
-    #expect(status.button.toolTip == "PinchFrame · Показать видео")
+    #expect(status.button.toolTip == "PinchFrame · Show Video")
     #expect(status.button.contentTintColor == nil)
     preview.hide()
     let menu = try status.openMenu()
-    #expect(menu.items.first?.title == "Показать видео")
+    #expect(menu.items.first?.title == "Show Video")
     menu.performActionForItem(at: 0)
     #expect(preview.isVisible)
     #expect(app.session?.preview === preview)
     desktop.discard = true
     #expect(preview.performKeyEquivalent(with: try key(kVK_Escape, "\u{1B}", in: preview)))
     #expect(app.session == nil)
-    #expect(status.button.toolTip == "PinchFrame · Выделить область")
-    #expect(try status.openMenu().items.first?.title == "Выделить область")
+    #expect(status.button.toolTip == "PinchFrame · Select Area")
+    #expect(try status.openMenu().items.first?.title == "Select Area")
     #expect(desktop.starts == 1)
 }

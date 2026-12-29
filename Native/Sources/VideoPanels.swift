@@ -81,7 +81,7 @@ final class CursorHighlight: NSObject {
         panel = VideoPanel(frame: CGRect(origin: .zero, size: size))
         glow = CursorGlowView(frame: CGRect(origin: .zero, size: size))
         super.init()
-        panel.title = "Подсветка курсора — PinchFrame"
+        panel.title = String(localized: "Pointer Highlight — PinchFrame")
         panel.isFloatingPanel = true
         panel.ignoresMouseEvents = true
         panel.hasShadow = false
@@ -132,7 +132,7 @@ final class RecordingIndicator: NSObject {
     private let controls: NSPanel
     let cursorHighlight: CursorHighlight
     let microphoneIcon = NSImageView()
-    let time = NSTextField(labelWithString: "Подготовка…")
+    let time = NSTextField(labelWithString: String(localized: "Preparing…"))
     let button = NSButton()
     private let onStop: () -> Void
     private var timer: Timer?
@@ -168,7 +168,7 @@ final class RecordingIndicator: NSObject {
     }
 
     private func configureControls(microphone: Bool) {
-        controls.title = "Запись экрана — PinchFrame"
+        controls.title = String(localized: "Screen Recording — PinchFrame")
         controls.isMovableByWindowBackground = true
         controls.hasShadow = true
         let symbol = microphone ? "mic.fill" : "mic.slash"
@@ -176,7 +176,10 @@ final class RecordingIndicator: NSObject {
         microphoneIcon.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
         microphoneIcon.contentTintColor =
             microphone ? CapturePalette.activeFrame : .secondaryLabelColor
-        microphoneIcon.toolTip = microphone ? "Запись с голосом" : "Запись без звука"
+        microphoneIcon.toolTip =
+            microphone
+            ? String(localized: "Recording with voice")
+            : String(localized: "Recording without sound")
         time.font = .monospacedDigitSystemFont(ofSize: 13, weight: .semibold)
         time.textColor = .white
         time.alignment = .center
@@ -193,9 +196,9 @@ final class RecordingIndicator: NSObject {
 
     private func configureStopButton() {
         button.frame = CGRect(x: 132, y: 6, width: 82, height: 30)
-        button.title = "Стоп"
-        button.setAccessibilityLabel("Стоп — остановить запись")
-        button.toolTip = "Остановить запись"
+        button.title = String(localized: "Stop")
+        button.setAccessibilityLabel(String(localized: "Stop screen recording"))
+        button.toolTip = String(localized: "Stop the recording")
         button.image = NSImage(systemSymbolName: "stop.fill", accessibilityDescription: nil)
         button.imagePosition = .imageLeading
         button.imageHugsTitle = true
@@ -246,7 +249,7 @@ final class RecordingIndicator: NSObject {
     func stopping() {
         timer?.invalidate()
         button.isEnabled = false
-        time.stringValue = "Завершение…"
+        time.stringValue = String(localized: "Finishing…")
         cursorHighlight.hide()
     }
 
@@ -273,7 +276,7 @@ final class VideoPreview: VideoPanel {
             x: display.midX - size.width / 2, y: display.midY - size.height / 2,
             width: size.width, height: size.height)
         super.init(frame: frame)
-        title = "Запись экрана — PinchFrame"
+        title = String(localized: "Screen Recording — PinchFrame")
         hasShadow = true
         isMovableByWindowBackground = true
         let content = NSView(frame: CGRect(origin: .zero, size: size))
@@ -286,7 +289,7 @@ final class VideoPreview: VideoPanel {
         viewer.controlsStyle = .inline
         viewer.showsFullScreenToggleButton = false
         viewer.player = player
-        viewer.setAccessibilityLabel("Просмотр записи экрана")
+        viewer.setAccessibilityLabel(String(localized: "Screen recording preview"))
         content.addSubview(viewer)
         toolbar.setFrameOrigin(CGPoint(x: (size.width - toolbar.frame.width) / 2, y: 6))
         content.addSubview(toolbar)

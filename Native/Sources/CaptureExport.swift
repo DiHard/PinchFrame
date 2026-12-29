@@ -28,7 +28,8 @@ struct CaptureDialogs {
     }
     var makeSavePanel: (String, UTType) -> any CaptureSavePanel = { name, type in
         let panel = NSSavePanel()
-        panel.title = type == .png ? "Сохранить снимок" : "Сохранить видео"
+        panel.title =
+            type == .png ? String(localized: "Save Screenshot") : String(localized: "Save Video")
         panel.allowedContentTypes = [type]
         panel.canCreateDirectories = true
         panel.nameFieldStringValue = name
@@ -50,8 +51,8 @@ struct VideoFile: Sendable {
         let manager = FileManager.default
         let folder = manager.temporaryDirectory.appendingPathComponent("PinchFrame-\(UUID())")
         try manager.createDirectory(at: folder, withIntermediateDirectories: false)
-        url = folder.appendingPathComponent(captureName("Запись экрана")).appendingPathExtension(
-            "mp4")
+        let name = captureName(String(localized: "Screen Recording")) + ".mp4"
+        url = folder.appendingPathComponent(name)
     }
 
     func save(to destination: URL) async throws {

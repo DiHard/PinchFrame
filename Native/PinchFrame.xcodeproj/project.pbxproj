@@ -41,6 +41,8 @@
 		A600000000000000000000CE /* ScreenCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6000000000000000000006A /* ScreenCapture.swift */; };
 		A600000000000000000000CF /* SelectionGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6000000000000000000006B /* SelectionGeometry.swift */; };
 		BA000000000000000000000F /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = BC000000000000000000000F /* AppIcon.icon */; };
+		BA0000000000000000000010 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000010 /* Localizable.xcstrings */; };
+		BA0000000000000000000011 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000011 /* InfoPlist.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -71,6 +73,8 @@
 		A6000000000000000000000C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		BC000000000000000000000D /* PinchFrame.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PinchFrame.entitlements; sourceTree = "<group>"; };
 		BC000000000000000000000F /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		BC0000000000000000000010 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		BC0000000000000000000011 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		A6000000000000000000000D /* PinchFrame.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PinchFrame.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -125,6 +129,8 @@
 				A6000000000000000000000C /* Info.plist */,
 				BC000000000000000000000D /* PinchFrame.entitlements */,
 				BC000000000000000000000F /* AppIcon.icon */,
+				BC0000000000000000000010 /* Localizable.xcstrings */,
+				BC0000000000000000000011 /* InfoPlist.xcstrings */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -173,9 +179,9 @@
 			};
 			buildConfigurationList = A6000000000000000000000B /* Project configurations */;
 			compatibilityVersion = "Xcode 14.0";
-			developmentRegion = ru;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
-			knownRegions = (ru, en, Base);
+			knownRegions = (en, ru, Base);
 			mainGroup = A60000000000000000000002;
 			productRefGroup = A60000000000000000000004 /* Products */;
 			projectDirPath = "";
@@ -188,7 +194,11 @@
 		A60000000000000000000008 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (BA000000000000000000000F /* AppIcon.icon in Resources */);
+			files = (
+				BA000000000000000000000F /* AppIcon.icon in Resources */,
+				BA0000000000000000000010 /* Localizable.xcstrings in Resources */,
+				BA0000000000000000000011 /* InfoPlist.xcstrings in Resources */,
+			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */

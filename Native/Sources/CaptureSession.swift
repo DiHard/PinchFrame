@@ -121,7 +121,7 @@ final class CaptureSession: CaptureViewDelegate {
         guard !closed, !hasVideo, microphoneTask == nil, savePanel == nil else { return }
         do {
             let data = try view.png()
-            let name = captureName("Снимок экрана") + ".png"
+            let name = captureName(String(localized: "Screenshot")) + ".png"
             chooseDestination(name, type: .png) { [weak self] url in
                 do {
                     try data.write(to: url, options: .atomic)
@@ -151,13 +151,15 @@ final class CaptureSession: CaptureViewDelegate {
         preview?.hide()
     }
 
-    private func showError(_ error: Error, title: String = "Действие со снимком не выполнено") {
+    private func showError(
+        _ error: Error, title: String = String(localized: "Could not export the screenshot")
+    ) {
         system.dialogs.activate()
         hidePanels()
         let alert = NSAlert()
         alert.messageText = title
         alert.informativeText = error.localizedDescription
-        alert.addButton(withTitle: "Вернуться")
+        alert.addButton(withTitle: String(localized: "Go Back"))
         _ = system.dialogs.runModal(alert)
         present()
     }
@@ -173,7 +175,7 @@ extension CaptureSession {
             } else {
                 beginRecording(region)
             }
-        } catch { showError(error, title: "Не удалось начать запись") }
+        } catch { showError(error, title: String(localized: "Could not start recording")) }
     }
 
     private func prepareMicrophoneRecording(_ region: VideoRegion) {
@@ -212,18 +214,18 @@ extension CaptureSession {
             hidePanels()
             videoChanged()
             recording.start(using: system.makeStream)
-        } catch { showError(error, title: "Не удалось начать запись") }
+        } catch { showError(error, title: String(localized: "Could not start recording")) }
     }
 
     private func showMicrophoneAccessHelp() {
         system.dialogs.activate()
         hidePanels()
         let alert = NSAlert()
-        alert.messageText = "Разрешите доступ к микрофону"
+        alert.messageText = String(localized: "Allow microphone access")
         alert.informativeText =
-            "В Системных настройках разрешите PinchFrame доступ к микрофону или снимите флажок «Голос»."
-        alert.addButton(withTitle: "Открыть настройки")
-        alert.addButton(withTitle: "Вернуться")
+            String(localized: "Turn on PinchFrame in System Settings, or turn off “Voice”.")
+        alert.addButton(withTitle: String(localized: "Open Settings"))
+        alert.addButton(withTitle: String(localized: "Go Back"))
         let settings = "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone"
         let response = system.dialogs.runModal(alert)
         if response == .alertFirstButtonReturn, let url = URL(string: settings) {
@@ -246,7 +248,7 @@ extension CaptureSession {
         case .failure(is CancellationError):
             close()
         case .failure(let error):
-            showError(error, title: "Не удалось записать видео")
+            showError(error, title: String(localized: "Could not record the video"))
         }
         videoChanged()
     }
@@ -261,7 +263,7 @@ extension CaptureSession {
                 preview.hide()
                 self.preview = nil
                 close()
-            } catch { showError(error, title: "Не удалось скопировать видео") }
+            } catch { showError(error, title: String(localized: "Could not copy the video")) }
         case .save:
             chooseDestination(file.url.lastPathComponent, type: .mpeg4Movie) { [weak self] url in
                 self?.saveVideo(file, to: url)
@@ -280,7 +282,9 @@ extension CaptureSession {
                 close()
             } catch {
                 saveTask = nil
-                showError(error, title: "Не удалось сохранить видео. Выберите другую папку.")
+                showError(
+                    error,
+                    title: String(localized: "Could not save the video. Choose another folder."))
             }
         }
     }
@@ -288,10 +292,11 @@ extension CaptureSession {
     private func discardVideo() {
         preview?.hide()
         let alert = NSAlert()
-        alert.messageText = "Удалить запись без сохранения?"
-        alert.informativeText = "Восстановить видео будет нельзя."
-        alert.addButton(withTitle: "Вернуться к видео")
-        alert.addButton(withTitle: "Удалить запись").hasDestructiveAction = true
+        alert.messageText = String(localized: "Delete the recording without saving?")
+        alert.informativeText = String(localized: "The video cannot be recovered.")
+        alert.addButton(withTitle: String(localized: "Back to Video"))
+        let delete = alert.addButton(withTitle: String(localized: "Delete Recording"))
+        delete.hasDestructiveAction = true
         system.dialogs.activate()
         if system.dialogs.runModal(alert) == .alertSecondButtonReturn {
             close()
@@ -311,7 +316,7 @@ private final class CapturePanel: ShortcutPanel {
         super.init(
             contentRect: snapshot.frame, styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered, defer: false)
-        title = "Выделение области — PinchFrame"
+        title = String(localized: "Area Selection — PinchFrame")
         handleKey = captureView.handleKey
         contentView = captureView
         backgroundColor = .black
