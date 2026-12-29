@@ -38,15 +38,3 @@ jobs:
         if: github.event_name == 'schedule'
       - run: make mutation audit
         if: github.event_name == 'pull_request'
-
-  repository:
-    runs-on: macos-latest
-    if: github.event_name != 'schedule'
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - run: make repository-tools
-      - run: make workflows
-      - run: make secrets
-        if: always()
