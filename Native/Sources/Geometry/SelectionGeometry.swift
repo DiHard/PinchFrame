@@ -48,6 +48,28 @@ struct ResizeEdges: OptionSet {
     }
 }
 
+/// The sides that two fingers move. Resizing shifts the middle of the area and can leave
+/// a still pointer in another zone, so new sides are picked only after the pointer moves.
+struct ScrollGrip {
+    let edges: ResizeEdges
+    private let pointer: CGPoint
+
+    init(at point: CGPoint, in rect: CGRect, after previous: Self?) {
+        if let previous, previous.holds(at: point) {
+            edges = previous.edges
+        } else {
+            edges = .scrollEdges(at: point, in: rect)
+        }
+        pointer = point
+    }
+
+    func holds(at point: CGPoint) -> Bool {
+        // Fingers nudge the pointer as they land or lift. A deliberate move is longer.
+        let nudge: CGFloat = 10
+        return hypot(point.x - pointer.x, point.y - pointer.y) <= nudge
+    }
+}
+
 struct ScrollResizeGesture {
     let edges: ResizeEdges
     private var recentMovement = CGVector.zero

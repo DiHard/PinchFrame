@@ -7,6 +7,7 @@ struct AreaSelection {
     private var gesture: SelectionGesture?
     private var pinchStart: CGRect?
     private var scrollGesture: ScrollResizeGesture?
+    private var scrollGrip: ScrollGrip?
 
     /// A mouse gesture is under way.
     var isGrabbed: Bool { gesture != nil }
@@ -70,7 +71,9 @@ extension AreaSelection {
         if phase.isEmpty || phase.contains(.began) {
             scrollGesture = nil
             if bounds.contains(point) {
-                scrollGesture = ScrollResizeGesture(edges: .scrollEdges(at: point, in: rect))
+                let grip = ScrollGrip(at: point, in: rect, after: scrollGrip)
+                scrollGrip = grip
+                scrollGesture = ScrollResizeGesture(edges: grip.edges)
             }
         }
 
@@ -83,6 +86,11 @@ extension AreaSelection {
     }
 
     mutating func endScroll() { scrollGesture = nil }
+
+    /// Once the pointer has moved away, coming back does not return the old sides.
+    mutating func pointerMoved(to point: CGPoint) {
+        if let scrollGrip, !scrollGrip.holds(at: point) { self.scrollGrip = nil }
+    }
 }
 
 // What the pointer and the highlighted sides tell about a gesture.
@@ -96,7 +104,7 @@ extension AreaSelection {
     /// The sides that a scroll at this point would move.
     func scrollEdges(at point: CGPoint) -> ResizeEdges {
         guard let rect, pinchStart == nil else { return [] }
-        return .scrollEdges(at: point, in: rect)
+        return ScrollGrip(at: point, in: rect, after: scrollGrip).edges
     }
 
     func cursor(at point: CGPoint) -> NSCursor {

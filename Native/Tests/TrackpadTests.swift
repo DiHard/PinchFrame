@@ -52,6 +52,44 @@ func scrollKeepsStartingEdgesAndHonorsNaturalDirection(inverted: Bool) throws {
     try expectPNG(in: view, width: 48, height: 32)
 }
 
+@MainActor @Test func scrollKeepsTheSameSidesUntilThePointerMoves() throws {
+    let displays = try TwoDisplays {}
+    defer { displays.session.close(restoreFocus: false) }
+    let view = try #require(displays.right.contentView as? CaptureView)
+    try select(in: view)
+    func swipe(at point: CGPoint, by movement: CGVector) {
+        let event = GestureEvent()
+        event.position = view.convert(point, to: nil)
+        event.gesturePhase = .began
+        event.movement = movement
+        view.scrollWheel(with: event)
+        event.gesturePhase = .ended
+        view.scrollWheel(with: event)
+    }
+    func highlighted(column: Int) throws -> Bool {
+        let image = try render(in: view.bounds) { view.draw(view.bounds) }
+        let color = try #require(image.colorAt(x: column, y: 9)?.usingColorSpace(.sRGB))
+        return color.redComponent > color.blueComponent
+    }
+
+    // The area grows up and to the left, so its middle passes under the pointer.
+    swipe(at: CGPoint(x: 14, y: 10), by: CGVector(dx: -4, dy: -3))
+    try expectPNG(in: view, width: 48, height: 32)
+    #expect(try highlighted(column: 1))
+    #expect(try !highlighted(column: 25))
+    // Every touch may nudge the pointer. Small nudges must not add up to a move.
+    swipe(at: CGPoint(x: 17, y: 13), by: CGVector(dx: -1, dy: -1))
+    try expectPNG(in: view, width: 50, height: 34)
+    swipe(at: CGPoint(x: 22, y: 18), by: CGVector(dx: 2, dy: 2))
+    try expectPNG(in: view, width: 46, height: 30)
+
+    // After a real move the old sides do not return, even at the same place.
+    view.mouseMoved(with: try mouse(.mouseMoved, at: CGPoint(x: 36, y: 26), in: view))
+    #expect(try highlighted(column: 25))
+    swipe(at: CGPoint(x: 22, y: 18), by: CGVector(dx: 2, dy: 2))
+    try expectPNG(in: view, width: 50, height: 34)
+}
+
 @MainActor @Test func scrollIgnoresMomentumAndCancelledGestures() throws {
     let displays = try TwoDisplays {}
     defer { displays.session.close(restoreFocus: false) }

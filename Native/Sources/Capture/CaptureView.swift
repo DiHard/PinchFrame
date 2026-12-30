@@ -262,6 +262,7 @@ extension CaptureView {
     }
 
     private func updateCursor(at point: CGPoint) {
+        selection.pointerMoved(to: point)
         mouseCursor(at: point).set()
         if let edges = selection.movingEdges {
             highlightedEdges = edges
