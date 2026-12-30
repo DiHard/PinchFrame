@@ -16,7 +16,7 @@ final class TestUpdates {
 
     var system: UpdateSystem {
         UpdateSystem(
-            app: app, version: "0.4.0", isAutomatic: { self.automatic },
+            app: app, version: "0.1.0", isAutomatic: { self.automatic },
             setAutomatic: { self.automatic = $0 }, sleep: sleep, fetch: fetch, open: open,
             quit: { self.record("quit") })
     }
@@ -79,7 +79,7 @@ private func desktopWithUpdate(for installation: TestInstallation) -> TestDeskto
 @MainActor @Test func quietCheckRepeatsDailyAndSoonerAfterAFailure() async {
     let desktop = TestDesktop()
     desktop.updates.automatic = true
-    desktop.updates.answers = ["0.4.0", nil, "0.5.0"]
+    desktop.updates.answers = ["0.1.0", nil, "0.5.0"]
     let updater = desktop.application().updater
     updater.start()
     _ = await updater.schedule?.result
@@ -105,12 +105,12 @@ private func desktopWithUpdate(for installation: TestInstallation) -> TestDeskto
 
 @MainActor @Test func manualCheckSaysThatThereIsNothingNew() async {
     let desktop = TestDesktop()
-    desktop.updates.answers = ["0.4.0"]
+    desktop.updates.answers = ["0.1.0"]
     let updater = desktop.application().updater
     updater.checkForUpdates()
     await updater.task?.value
     #expect(desktop.alerts == ["You have the latest version"])
-    #expect(desktop.shown.last?.informativeText == "PinchFrame 0.4.0")
+    #expect(desktop.shown.last?.informativeText == "PinchFrame 0.1.0")
     #expect(updater.task == nil)
 }
 
@@ -125,7 +125,7 @@ private func desktopWithUpdate(for installation: TestInstallation) -> TestDeskto
     #expect(desktop.updates.calls == ["latest"])
     #expect(updater.available?.version == "0.5.0")
     let offer = try #require(desktop.shown.last)
-    #expect(offer.informativeText == "You have version 0.4.0.")
+    #expect(offer.informativeText == "You have version 0.1.0.")
     #expect(offer.buttons.map(\.title) == ["Update", "Later"])
     let notes = try #require(offer.accessoryView as? NSTextField)
     #expect(notes.stringValue == "One.\n\nChanges\n\n• Two. Three.")
@@ -148,7 +148,7 @@ private func desktopWithUpdate(for installation: TestInstallation) -> TestDeskto
         ])
 }
 
-// The system volume is read-only, like a disk image.
+// The volume with macOS is read-only, like a disk image.
 @MainActor
 @Test(arguments: [
     (

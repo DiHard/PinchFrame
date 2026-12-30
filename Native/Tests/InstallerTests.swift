@@ -3,21 +3,21 @@ import Foundation
 import System
 import Testing
 
-/// An installed copy and a downloaded update. Applications from macOS stand in for both,
-/// because they are always signed.
+/// An installed copy and a downloaded update. Xcode puts two signed bundles side by side:
+/// the application and these tests.
 struct TestInstallation {
     let app: URL
     let archive: URL
     private let folder: URL
     private let mark: URL
 
-    init(update: String = "TextEdit", isDamaged: Bool = false) throws {
+    init(update: String = "PinchFrame.app", isDamaged: Bool = false) throws {
         folder = FileManager.default.temporaryDirectory
             .appendingPathComponent("PinchFrame-\(UUID())")
         app = folder.appendingPathComponent("Applications/PinchFrame.app")
         mark = app.appendingPathComponent("old version")
         archive = folder.appendingPathComponent("PinchFrame.aar")
-        try Self.copy("TextEdit", to: app)
+        try Self.copy("PinchFrame.app", to: app)
         try Data().write(to: mark)
         let release = folder.appendingPathComponent("Release/PinchFrame.app")
         try Self.copy(update, to: release)
@@ -29,7 +29,7 @@ struct TestInstallation {
 
     var isReplaced: Bool { !FileManager.default.fileExists(atPath: mark.path) }
 
-    func install(newerThan version: String = "0.4.0") async throws {
+    func install(newerThan version: String = "0.1.0") async throws {
         try await AppInstaller.install(archive, over: app, newerThan: version)
     }
 
@@ -39,8 +39,8 @@ struct TestInstallation {
         let manager = FileManager.default
         try manager.createDirectory(
             at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try manager.copyItem(
-            at: URL(fileURLWithPath: "/System/Applications/\(name).app"), to: destination)
+        let products = Bundle(for: TestUpdates.self).bundleURL.deletingLastPathComponent()
+        try manager.copyItem(at: products.appendingPathComponent(name), to: destination)
     }
 
     private static func pack(_ folder: URL, into archive: URL) throws {
@@ -65,12 +65,12 @@ struct TestInstallation {
     try await installation.install()
     #expect(installation.isReplaced)
     let bundle = try #require(Bundle(url: installation.app))
-    #expect(bundle.bundleIdentifier == "com.apple.TextEdit")
+    #expect(bundle.bundleIdentifier == "io.github.dihard.pinchframe")
     let executable = try #require(bundle.executablePath)
     #expect(FileManager.default.isExecutableFile(atPath: executable))
 }
 
-@Test(arguments: [("Calculator", false), ("TextEdit", true)])
+@Test(arguments: [("CaptureTests.xctest", false), ("PinchFrame.app", true)])
 func anotherOrDamagedAppIsRefused(update: String, isDamaged: Bool) async throws {
     let installation = try TestInstallation(update: update, isDamaged: isDamaged)
     defer { installation.remove() }

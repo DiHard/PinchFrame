@@ -185,8 +185,9 @@ final class AppUpdater {
         isInstalling = true
         defer { isInstalling = false }
         // A disk image, and a downloaded app that nobody has moved, run from a read-only volume.
-        let volume = try system.app.resourceValues(forKeys: [.volumeIsReadOnlyKey])
-        guard volume.volumeIsReadOnly != true else { throw UpdateError.wrongPlace }
+        var volume = statfs()
+        guard statfs(system.app.path, &volume) == 0, volume.f_flags & UInt32(MNT_RDONLY) == 0
+        else { throw UpdateError.wrongPlace }
         guard let address = release.archive else { throw UpdateError.unavailable }
         let archive = FileManager.default.temporaryDirectory
             .appendingPathComponent("PinchFrame-\(UUID()).aar")
