@@ -7,7 +7,7 @@ set -euo pipefail
 # разрешения заново. Другой сертификат сборка отклонит.
 certificate=000C23B2273F5D9E344B813D9819714717D7A7D6
 
-git fetch --quiet origin main
+git fetch --quiet --tags origin main
 commit=$(git rev-parse HEAD)
 if [[ "$commit" != "$(git rev-parse origin/main)" || -n "$(git status --porcelain)" ]]; then
     echo "Здесь не тот код, что в main на GitHub: обнови копию проекта и убери местные правки" >&2
@@ -24,7 +24,10 @@ if [[ "$draft" == false ]]; then
     exit 1
 fi
 
-make check
+# В main лежит этот же коммит, и сравнение с ним не нашло бы ни новых повторов, ни новых строк
+# без тестов. Поэтому код сравнивается с прошлой версией.
+previous=$(git describe --tags --abbrev=0)
+make check BASE="$previous"
 PINCHFRAME_SIGN_IDENTITY="$certificate" PINCHFRAME_SIGN_CERT_HASH="$certificate" python3 -B Native/build.py
 uv run --locked --only-group release dmgbuild -s Native/Installer/dmg.json PinchFrame build/PinchFrame.dmg
 # Образ приложение распаковать не умеет, поэтому обновляется из этого архива.

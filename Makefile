@@ -11,8 +11,11 @@ XCODE := xcodebuild -project Native/PinchFrame.xcodeproj -scheme PinchFrame \
          -derivedDataPath build/DerivedData -destination 'platform=macOS,arch=arm64' \
          -quiet CODE_SIGN_IDENTITY=-
 
-.PHONY: check versions build test test-fast
-check: versions format lint build types complexity arch guards baseline test coverage dead dup workflows secrets
+.PHONY: check check-static versions build test test-fast
+check: check-static build types test coverage dead
+
+# Всё, чему не нужны сборка и тесты. На GitHub запускается только это.
+check-static: versions format lint complexity arch guards baseline dead-python dup workflows secrets
 
 versions:
 	test "$$(xcodebuild -version | awk 'NR==1 {print $$2}')" = "$$(cat .xcode-version)" || { echo "Нужен Xcode $$(cat .xcode-version)" >&2; exit 1; }
