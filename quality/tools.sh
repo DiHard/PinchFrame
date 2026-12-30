@@ -1,5 +1,5 @@
 #!/bin/bash
-# CI and local checks use the same release archives for Apple silicon.
+# Every Mac gets the same release archives for Apple silicon.
 set -euo pipefail
 mkdir -p build/tools build/bin
 
@@ -30,10 +30,6 @@ case "$1" in
         if [[ $(gitleaks version 2>/dev/null || true) != 8.30.1 ]]; then
             install_tool gitleaks gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_darwin_arm64.tar.gz \
                 b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5
-        fi
-        if [[ $(actionlint -version 2>/dev/null | head -1 || true) != 1.7.12 ]]; then
-            install_tool actionlint rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_darwin_arm64.tar.gz \
-                aba9ced2dee8d27fecca3dc7feb1a7f9a52caefa1eb46f3271ea66b6e0e6953f
         fi
         ;;
     *) exit 2 ;;

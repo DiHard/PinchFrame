@@ -10,7 +10,6 @@ Region screenshots and screen recording for Mac, right from the menu bar.
 
 [![Version](https://img.shields.io/github/v/release/DiHard/PinchFrame?label=version&color=5468EC)](https://github.com/DiHard/PinchFrame/releases/latest)
 [![macOS 15+](https://img.shields.io/badge/macOS-15%2B-555555)](#requirements)
-[![check](https://github.com/DiHard/PinchFrame/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/DiHard/PinchFrame/actions/workflows/check.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-555555)](LICENSE)
 
 [Русская версия](README.ru.md)

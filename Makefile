@@ -14,8 +14,8 @@ XCODE := xcodebuild -project Native/PinchFrame.xcodeproj -scheme PinchFrame \
 .PHONY: check check-static versions build test test-fast
 check: check-static build types test coverage dead
 
-# Всё, чему не нужны сборка и тесты. На GitHub запускается только это.
-check-static: versions format lint complexity arch guards baseline dead-python dup workflows secrets
+# Всё, чему не нужны сборка и тесты. Это же запускает хук pre-push.
+check-static: versions format lint complexity arch guards baseline dead-python dup secrets
 
 versions:
 	test "$$(xcodebuild -version | awk 'NR==1 {print $$2}')" = "$$(cat .xcode-version)" || { echo "Нужен Xcode $$(cat .xcode-version)" >&2; exit 1; }
@@ -34,7 +34,7 @@ test-fast:
 
 export PATH := $(CURDIR)/build/bin:$(CURDIR)/quality/js/node_modules/.bin:$(PATH)
 
-.PHONY: setup repository-tools workflows secrets
+.PHONY: setup repository-tools secrets
 setup: repository-tools
 	bash quality/tools.sh swift
 	uv sync --locked
@@ -42,9 +42,6 @@ setup: repository-tools
 
 repository-tools:
 	bash quality/tools.sh git
-
-workflows:
-	$(QUIET) actionlint actionlint .github/workflows/*.yml
 
 secrets:
 	$(QUIET) Gitleaks gitleaks git --redact --no-banner

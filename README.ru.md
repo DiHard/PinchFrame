@@ -10,7 +10,6 @@
 
 [![Версия](https://img.shields.io/github/v/release/DiHard/PinchFrame?label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F&color=5468EC)](https://github.com/DiHard/PinchFrame/releases/latest)
 [![macOS 15+](https://img.shields.io/badge/macOS-15%2B-555555)](#требования)
-[![check](https://github.com/DiHard/PinchFrame/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/DiHard/PinchFrame/actions/workflows/check.yml)
 [![Лицензия: MIT](https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-MIT-555555)](LICENSE)
 
 [English version](README.md)
