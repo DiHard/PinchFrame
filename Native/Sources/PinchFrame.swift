@@ -58,6 +58,7 @@ struct CaptureSystem {
     var makeStream: VideoRecording.MakeStream = VideoRecording.makeStream
     var clipboard = CaptureClipboard(.general)
     var dialogs = CaptureDialogs()
+    var update = UpdateSystem()
 }
 
 @MainActor
@@ -66,6 +67,7 @@ final class ScreenshotApplication: NSObject, NSApplicationDelegate {
     private let statusButton: NSButton?
     private let system: CaptureSystem
     private let menu = NSMenu()
+    let updater: AppUpdater
     private var activationMonitor: ActivationMonitor?
     private var clickMonitor: Any?
     private(set) var shortcut: GlobalShortcut?
@@ -75,7 +77,11 @@ final class ScreenshotApplication: NSObject, NSApplicationDelegate {
     init(statusButton: NSButton?, system: CaptureSystem = CaptureSystem()) {
         self.statusButton = statusButton
         self.system = system
+        updater = AppUpdater(system: system.update, dialogs: system.dialogs)
         super.init()
+        updater.onChange = { [weak self] in self?.updateStatus() }
+        // The new copy starts before this one quits and could not take a busy shortcut.
+        updater.beforeRestart = { [weak self] in self?.shortcut?.stop() }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -91,6 +97,7 @@ final class ScreenshotApplication: NSObject, NSApplicationDelegate {
             center: system.activationCenter,
             ownProcess: ProcessInfo.processInfo.processIdentifier
         ) { [weak self] in self?.session?.cancelIfInactive() }
+        updater.start()
 
         guard let button = statusButton else { return }
         updateStatus()
@@ -123,15 +130,24 @@ final class ScreenshotApplication: NSObject, NSApplicationDelegate {
         return String(localized: "Select Area")
     }
 
+    private var symbol: String {
+        if session?.recording != nil { return "stop.circle.fill" }
+        if updater.isInstalling { return "arrow.down.circle" }
+        // Few people open the menu, so the icon also tells about a new version.
+        return updater.available == nil ? "viewfinder" : "dot.viewfinder"
+    }
+
     private func updateStatus() {
         guard let button = statusButton else { return }
-        let recording = session?.recording != nil
-        let symbol = recording ? "stop.circle.fill" : "viewfinder"
+        var hint = "PinchFrame · \(captureTitle)"
+        if let version = updater.available?.version {
+            hint += "\n" + String(localized: "Version \(version) is available")
+        }
         button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: captureTitle)
         button.image?.isTemplate = true
-        button.contentTintColor = recording ? CapturePalette.recording : nil
-        button.setAccessibilityLabel("PinchFrame · \(captureTitle)")
-        button.toolTip = "PinchFrame · \(captureTitle)"
+        button.contentTintColor = session?.recording == nil ? nil : CapturePalette.recording
+        button.setAccessibilityLabel(hint)
+        button.toolTip = hint
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
@@ -142,6 +158,7 @@ final class ScreenshotApplication: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         activationMonitor?.stop()
+        updater.stop()
         if let clickMonitor { NSEvent.removeMonitor(clickMonitor) }
         shortcut?.stop()
         captureTask?.cancel()
@@ -164,6 +181,13 @@ final class ScreenshotApplication: NSObject, NSApplicationDelegate {
     private func showMenu() {
         guard let button = statusButton else { return }
         menu.removeAllItems()
+        // Without an action the items are dimmed: an update restarts the app and ends a capture.
+        let canUpdate = session == nil && updater.task == nil
+        let update: Selector? = canUpdate ? #selector(checkForUpdates) : nil
+        if let version = updater.available?.version {
+            addMenuItem(String(localized: "Update to \(version)…"), action: update)
+            menu.addItem(.separator())
+        }
         let capture = addMenuItem(captureTitle, action: #selector(startCapture))
         if let active = shortcut?.active {
             capture.keyEquivalent = "9"
@@ -176,7 +200,12 @@ final class ScreenshotApplication: NSObject, NSApplicationDelegate {
         let login = addMenuItem(
             String(localized: "Launch at Login"), action: #selector(toggleLoginItem))
         login.state = system.loginItem().status == .enabled ? .on : .off
+        let automatic = addMenuItem(
+            String(localized: "Check for Updates Automatically"),
+            action: #selector(toggleAutomaticUpdates))
+        automatic.state = updater.isAutomatic ? .on : .off
         menu.addItem(.separator())
+        addMenuItem(String(localized: "Check for Updates…"), action: update)
         addMenuItem(String(localized: "Quit PinchFrame"), action: #selector(quit))
 
         button.highlight(true)
@@ -185,7 +214,7 @@ final class ScreenshotApplication: NSObject, NSApplicationDelegate {
     }
 
     @discardableResult
-    private func addMenuItem(_ title: String, action: Selector) -> NSMenuItem {
+    private func addMenuItem(_ title: String, action: Selector?) -> NSMenuItem {
         let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
         item.target = self
         menu.addItem(item)
@@ -198,6 +227,9 @@ final class ScreenshotApplication: NSObject, NSApplicationDelegate {
             return
         }
         guard captureTask == nil, session == nil else { return }
+        // An open alert blocks every other window, so the capture could not be finished.
+        guard NSApplication.shared.modalWindow == nil else { return system.dialogs.activate() }
+        updater.cancel()
         guard system.hasAccess() || system.requestAccess() else {
             logger.notice("Screen capture permission is pending")
             showScreenAccessHelp()
@@ -226,7 +258,7 @@ final class ScreenshotApplication: NSObject, NSApplicationDelegate {
                 if !self.system.hasAccess() {
                     self.showScreenAccessHelp()
                 } else {
-                    self.showAlert(
+                    self.system.dialogs.showAlert(
                         String(localized: "Could not take the screenshot"),
                         detail: error.localizedDescription)
                 }
@@ -235,24 +267,18 @@ final class ScreenshotApplication: NSObject, NSApplicationDelegate {
     }
 
     private func showScreenAccessHelp() {
-        let alert = NSAlert()
-        alert.messageText = String(localized: "Allow screen recording")
-        alert.informativeText =
-            String(localized: "Turn on PinchFrame in System Settings, then try again.")
-        alert.addButton(withTitle: String(localized: "Open Settings"))
-        alert.addButton(withTitle: String(localized: "Close"))
-        system.dialogs.activate()
         let settings =
             "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"
-        let response = system.dialogs.runModal(alert)
-        if response == .alertFirstButtonReturn, let url = URL(string: settings) {
-            system.dialogs.open(url)
-        }
+        system.dialogs.showAlert(
+            String(localized: "Allow screen recording"),
+            detail: String(localized: "Turn on PinchFrame in System Settings, then try again."),
+            help: (String(localized: "Open Settings"), settings),
+            dismiss: String(localized: "Close"))
     }
 
     @objc func switchToStandardShortcut() {
         if shortcut?.register(.standard) != true {
-            showAlert(
+            system.dialogs.showAlert(
                 String(localized: "The shortcut ⌘⇧9 is already in use"),
                 detail: String(localized: "Free up the shortcut and try again."))
         }
@@ -267,20 +293,15 @@ final class ScreenshotApplication: NSObject, NSApplicationDelegate {
                 try service.register()
             }
         } catch {
-            showAlert(
+            system.dialogs.showAlert(
                 String(localized: "Could not change Launch at Login"),
                 detail: error.localizedDescription)
         }
     }
 
-    private func showAlert(_ title: String, detail: String) {
-        let alert = NSAlert()
-        alert.messageText = title
-        alert.informativeText = detail
-        alert.addButton(withTitle: "OK")
-        system.dialogs.activate()
-        _ = system.dialogs.runModal(alert)
-    }
+    @objc private func checkForUpdates() { updater.checkForUpdates() }
+
+    @objc private func toggleAutomaticUpdates() { updater.toggleAutomatic() }
 
     @objc private func quit() { NSApp.terminate(nil) }
 }

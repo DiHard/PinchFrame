@@ -27,9 +27,12 @@ fi
 make check
 PINCHFRAME_SIGN_IDENTITY="$certificate" PINCHFRAME_SIGN_CERT_HASH="$certificate" python3 -B Native/build.py
 uv run --locked --only-group release dmgbuild -s Native/Installer/dmg.json PinchFrame build/PinchFrame.dmg
+# Образ приложение распаковать не умеет, поэтому обновляется из этого архива.
+rm -f build/PinchFrame.aar
+aa archive -d Native -subdir PinchFrame.app -exclude-field uid,gid,xat -o build/PinchFrame.aar
 
 if [[ "$draft" == true ]]; then
     gh release delete "$tag" --yes
 fi
 tail -n +3 "$notes" |
-    gh release create "$tag" build/PinchFrame.dmg --draft --target "$commit" --title "$title" --notes-file -
+    gh release create "$tag" build/PinchFrame.dmg build/PinchFrame.aar --draft --target "$commit" --title "$title" --notes-file -

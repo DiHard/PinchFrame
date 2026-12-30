@@ -79,7 +79,8 @@ final class TestStatus: LoginItem {
     let menu = try #require(status.menu)
     #expect(
         menu.items.map(\.title) == [
-            "Select Area", "", "Launch at Login", "", "Quit PinchFrame"
+            "Select Area", "", "Launch at Login", "Check for Updates Automatically", "",
+            "Check for Updates…", "Quit PinchFrame"
         ])
     #expect(menu.items.filter(\.isSeparatorItem).count == 2)
     #expect(menu.items.filter { !$0.isSeparatorItem }.allSatisfy { $0.target === app })
@@ -152,4 +153,55 @@ func menuReflectsTheShortcutThatActuallyRegistered(fallbackAvailable: Bool) thro
     #expect(status.status == .notRegistered)
     #expect(desktop.alerts == ["Could not change Launch at Login"])
     #expect(try status.openMenu().item(withTitle: "Launch at Login")?.state == .off)
+}
+
+@MainActor @Test func newVersionShowsInTheMenuAndOnTheIcon() async throws {
+    let status = TestStatus()
+    let desktop = TestDesktop()
+    desktop.updates.answers = ["0.5.0"]
+    let app = desktop.application(status: status)
+    app.applicationDidFinishLaunching(
+        Notification(name: NSApplication.didFinishLaunchingNotification))
+    defer {
+        app.applicationWillTerminate(Notification(name: NSApplication.willTerminateNotification))
+    }
+    let icon = try #require(status.button.image?.tiffRepresentation)
+    let menu = try status.openMenu()
+    let automatic = try #require(menu.item(withTitle: "Check for Updates Automatically"))
+    #expect(automatic.state == .off)
+    menu.performActionForItem(at: menu.index(of: automatic))
+    _ = await app.updater.schedule?.result
+
+    let refreshed = try status.openMenu()
+    #expect(refreshed.items.prefix(3).map(\.title) == ["Update to 0.5.0…", "", "Select Area"])
+    #expect(refreshed.item(withTitle: automatic.title)?.state == .on)
+    #expect(status.button.toolTip == "PinchFrame · Select Area\nVersion 0.5.0 is available")
+    #expect(try #require(status.button.image?.tiffRepresentation) != icon)
+    #expect(desktop.alerts.isEmpty)
+    refreshed.performActionForItem(at: 0)
+    await app.updater.task?.value
+    #expect(desktop.alerts == ["Could not check for updates"])
+}
+
+@MainActor @Test func captureDimsTheUpdateItems() async throws {
+    let status = TestStatus()
+    let desktop = TestDesktop()
+    desktop.allowed = true
+    let image = try sampleDisplay().image
+    let frame = CGRect(x: -200000, y: -200000, width: 40, height: 30)
+    let app = desktop.application(status: status) {
+        [CapturedDisplay(displayID: 1, frame: frame, image: image)]
+    }
+    app.applicationDidFinishLaunching(
+        Notification(name: NSApplication.didFinishLaunchingNotification))
+    defer {
+        app.applicationWillTerminate(Notification(name: NSApplication.willTerminateNotification))
+    }
+    app.startCapture()
+    await app.captureTask?.value
+    #expect(app.session != nil)
+    let menu = try status.openMenu()
+    menu.update()
+    #expect(menu.item(withTitle: "Check for Updates…")?.isEnabled == false)
+    #expect(menu.item(withTitle: "Quit PinchFrame")?.isEnabled == true)
 }
