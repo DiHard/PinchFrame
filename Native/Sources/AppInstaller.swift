@@ -25,9 +25,18 @@ enum AppInstaller {
         let staging = try FileManager.default.url(
             for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: app, create: true)
         defer { removeTemporary(staging) }
-        try unpack(archive, into: staging)
         let update = staging.appendingPathComponent("PinchFrame.app")
-        try checkSignature(of: update, against: app)
+        // The signature check waits for work that it hands to Dispatch. If all the threads that
+        // Swift keeps for tasks waited like that, the work would never get a thread.
+        try await withCheckedThrowingContinuation { continuation in
+            DispatchQueue.global().async {
+                continuation.resume(
+                    with: Result {
+                        try unpack(archive, into: staging)
+                        try checkSignature(of: update, against: app)
+                    })
+            }
+        }
         let number = Bundle(url: update)?.object(
             forInfoDictionaryKey: "CFBundleShortVersionString")
         guard let number = number as? String, isNewer(number, than: version) else {
