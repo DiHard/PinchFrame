@@ -21,8 +21,9 @@ final class CaptureView: NSView {
         self?.perform(action)
     }
     private var tracking: NSTrackingArea?
-    private var selection: CGRect? {
+    private var selection = AreaSelection() {
         didSet {
+            guard oldValue.rect != selection.rect else { return }
             needsDisplay = true
             needsLayout = true
         }
@@ -32,15 +33,12 @@ final class CaptureView: NSView {
             if oldValue != highlightedEdges { needsDisplay = true }
         }
     }
-    private var selectionGesture: SelectionGesture?
-    private var pinchStart: CGRect?
-    private var scrollGesture: ScrollResizeGesture?
     private var drawing: DrawingGesture?
     private var annotations: [Annotation] = []
     private var tool: CaptureTool = .selection
     private var ink: InkColor = .red
     private var recordMicrophone: Bool
-    private var textEditor: (field: NSTextField, origin: CGPoint)?
+    private var textEntry: TextEntry?
 
     init(snapshot: CapturedDisplay, dialogs: CaptureDialogs, recordMicrophone: Bool) {
         self.snapshot = snapshot
@@ -62,11 +60,7 @@ final class CaptureView: NSView {
 
     override func layout() {
         super.layout()
-        if case .select = selectionGesture {
-            toolbar.isHidden = true
-            return
-        }
-        guard let selection else {
+        guard let rect = selection.rect, !selection.isIncomplete else {
             toolbar.isHidden = true
             return
         }
@@ -74,9 +68,9 @@ final class CaptureView: NSView {
         let inset: CGFloat = 10
         let gap: CGFloat = 12
         let left = max(
-            inset, min(selection.midX - size.width / 2, bounds.maxX - size.width - inset))
-        let below = selection.maxY + gap
-        let above = selection.minY - gap - size.height
+            inset, min(rect.midX - size.width / 2, bounds.maxX - size.width - inset))
+        let below = rect.maxY + gap
+        let above = rect.minY - gap - size.height
         let top = below + size.height + inset <= bounds.maxY ? below : max(inset, above)
         toolbar.setFrameOrigin(CGPoint(x: left, y: top))
         toolbar.isHidden = false
@@ -87,15 +81,13 @@ final class CaptureView: NSView {
             bounds: bounds, snapshot: snapshot, background: background,
             highlightedEdges: highlightedEdges)
         overlay.draw(
-            selection: selection, annotations: annotations, preview: drawing?.annotation(ink: ink))
+            selection: selection.rect, annotations: annotations,
+            preview: drawing?.annotation(ink: ink))
     }
 
     func reset() {
         finishText(commit: false)
-        selectionGesture = nil
-        pinchStart = nil
-        scrollGesture = nil
-        selection = nil
+        selection = AreaSelection()
         highlightedEdges = []
         drawing = nil
         annotations.removeAll()
@@ -121,34 +113,27 @@ final class CaptureView: NSView {
     override func mouseEntered(with event: NSEvent) { updateCursor(at: location(of: event)) }
     override func mouseMoved(with event: NSEvent) { updateCursor(at: location(of: event)) }
     override func mouseExited(with event: NSEvent) {
-        if selectionGesture == nil, scrollGesture == nil { highlightedEdges = [] }
+        if selection.movingEdges == nil { highlightedEdges = [] }
     }
 
     override func mouseDown(with event: NSEvent) {
-        pinchStart = nil
-        scrollGesture = nil
+        selection.endPinch()
+        selection.endScroll()
         finishText(commit: true)
         let point = location(of: event)
         delegate?.captureViewBeganSelection(self)
         window?.makeFirstResponder(self)
 
-        if let selection, tool != .selection, selection.contains(point) {
+        if tool != .selection, selection.rect?.contains(point) == true {
             if tool == .text {
                 beginText(at: point)
             } else {
                 drawing = DrawingGesture(tool: tool, start: point)
                 needsDisplay = true
             }
-        } else if let selection, let edges = ResizeEdges.at(point, in: selection) {
-            selectionGesture =
-                edges.isEmpty
-                ? .move(rect: selection, anchor: point)
-                : .resize(rect: selection, anchor: point, edges: edges)
-        } else {
+        } else if !selection.grab(at: point) {
             reset()
-            let anchor = point.clamped(to: bounds)
-            selectionGesture = .select(anchor: anchor)
-            selection = CGRect(origin: anchor, size: .zero)
+            selection.start(at: point.clamped(to: bounds))
         }
         updateCursor(at: point)
     }
@@ -157,13 +142,8 @@ final class CaptureView: NSView {
 
     override func mouseUp(with event: NSEvent) {
         let point = location(of: event)
-        if let gesture = selectionGesture {
-            // An ordinary click near the border is enough to grab it. Only motion resizes it.
-            if case .select = gesture { updateGesture(at: point) }
-            selectionGesture = nil
-            if let selection, selection.width < 1 || selection.height < 1 { self.selection = nil }
-            needsLayout = true
-        }
+        selection.drop(at: point, in: bounds)
+        needsLayout = true
         if drawing != nil {
             updateGesture(at: point)
             if let annotation = drawing?.annotation(ink: ink) { annotations.append(annotation) }
@@ -175,26 +155,18 @@ final class CaptureView: NSView {
     }
 
     private var canResizeWithTrackpad: Bool {
-        selectionGesture == nil && drawing == nil && textEditor == nil
+        !selection.isGrabbed && drawing == nil && textEntry == nil
     }
 
     override func magnify(with event: NSEvent) {
         defer { updateCursor(at: location(of: event)) }
-        let phase = event.phase
-        guard let selection, canResizeWithTrackpad, !phase.contains(.cancelled) else {
-            pinchStart = nil
+        guard selection.rect != nil, canResizeWithTrackpad, !event.phase.contains(.cancelled)
+        else {
+            selection.endPinch()
             super.magnify(with: event)
             return
         }
-
-        let initial = phase.contains(.began) ? selection : pinchStart ?? selection
-        pinchStart = phase.isEmpty || phase.contains(.ended) ? nil : initial
-        scrollGesture = nil
-
-        guard event.magnification != 0 else { return }
-        let scale = selection.width / initial.width + event.magnification
-        let resized = initial.scaledAboutCenter(by: scale, in: bounds)
-        if resized != selection { self.selection = resized }
+        selection.pinch(by: event.magnification, phase: event.phase, in: bounds)
     }
 
     override func scrollWheel(with event: NSEvent) {
@@ -203,41 +175,25 @@ final class CaptureView: NSView {
             return
         }
 
-        let phase = event.phase
         let point = location(of: event)
-        defer { updateCursor(at: point) }
-        if !phase.isDisjoint(with: [.mayBegin, .ended, .cancelled]) {
-            scrollGesture = nil
-            return
+        if canResizeWithTrackpad {
+            // In the flipped view the sides follow the fingers with either scrolling preference.
+            let direction: CGFloat = event.isDirectionInvertedFromDevice ? 1 : -1
+            let delta = CGVector(
+                dx: event.scrollingDeltaX * direction, dy: event.scrollingDeltaY * direction)
+            selection.scroll(by: delta, at: point, phase: event.phase, in: bounds)
+        } else {
+            selection.endScroll()
         }
-        guard let selection, canResizeWithTrackpad else {
-            scrollGesture = nil
-            return
-        }
-
-        if phase.isEmpty || phase.contains(.began) {
-            scrollGesture = nil
-            if bounds.contains(point) {
-                scrollGesture = ScrollResizeGesture(edges: .scrollEdges(at: point, in: selection))
-            }
-        }
-
-        // In the flipped view the sides follow the fingers with either scrolling preference.
-        let direction: CGFloat = event.isDirectionInvertedFromDevice ? 1 : -1
-        let delta = CGVector(
-            dx: event.scrollingDeltaX * direction, dy: event.scrollingDeltaY * direction)
-        let resized = scrollGesture?.resize(selection, by: delta, in: bounds)
-        if phase.isEmpty { scrollGesture = nil }
-        if let resized, resized != selection {
-            pinchStart = nil
-            self.selection = resized
-        }
+        updateCursor(at: point)
     }
 
     private func updateGesture(at point: CGPoint) {
-        if let selectionGesture { selection = selectionGesture.selection(at: point, in: bounds) }
-        if drawing != nil, let selection {
-            drawing?.drag(to: point.clamped(to: selection))
+        selection.drag(to: point, in: bounds)
+        // The toolbar is still hidden here if the end of the previous drag was lost.
+        needsLayout = true
+        if drawing != nil, let rect = selection.rect {
+            drawing?.drag(to: point.clamped(to: rect))
             needsDisplay = true
         }
         updateCursor(at: point)
@@ -252,10 +208,10 @@ extension CaptureView {
     func handleKey(_ event: NSEvent) -> Bool {
         guard let action = ToolbarAction.shortcut(event) else { return false }
         if action == .cancel {
-            if textEditor != nil { finishText(commit: false) } else { perform(action) }
+            if textEntry != nil { finishText(commit: false) } else { perform(action) }
             return true
         }
-        guard textEditor == nil, selection != nil else { return false }
+        guard textEntry == nil, selection.rect != nil else { return false }
         perform(action)
         return true
     }
@@ -289,111 +245,62 @@ extension CaptureView {
     }
 
     func png() throws -> Data {
-        guard let selection else { throw CaptureError.invalidSelection }
-        return try snapshot.png(for: selection, annotations: annotations)
+        guard let rect = selection.rect else { throw CaptureError.invalidSelection }
+        return try snapshot.png(for: rect, annotations: annotations)
     }
 
     func videoRegion() throws -> VideoRegion {
-        guard let selection, let window else { throw CaptureError.invalidSelection }
+        guard let rect = selection.rect, let window else { throw CaptureError.invalidSelection }
         return try VideoRegion(
-            snapshot: snapshot, selection: selection,
-            frame: window.convertToScreen(convert(selection, to: nil)),
+            snapshot: snapshot, selection: rect,
+            frame: window.convertToScreen(convert(rect, to: nil)),
             recordMicrophone: recordMicrophone)
     }
 
-    fileprivate func isOverToolbar(at point: CGPoint) -> Bool {
+    private func isOverToolbar(at point: CGPoint) -> Bool {
         !toolbar.isHidden && toolbar.frame.contains(point)
     }
 
-    fileprivate func updateCursor(at point: CGPoint) {
+    private func updateCursor(at point: CGPoint) {
         mouseCursor(at: point).set()
-        if case .resize(_, _, let edges) = selectionGesture {
-            highlightedEdges = edges.singleSide ?? []
-        } else if let scrollGesture {
-            highlightedEdges = scrollGesture.edges
-        } else if canResizeWithTrackpad, pinchStart == nil, let selection, bounds.contains(point) {
-            highlightedEdges = ResizeEdges.scrollEdges(at: point, in: selection)
+        if let edges = selection.movingEdges {
+            highlightedEdges = edges
+        } else if canResizeWithTrackpad, bounds.contains(point) {
+            highlightedEdges = selection.scrollEdges(at: point)
         } else {
             highlightedEdges = []
         }
     }
 
-    fileprivate func mouseCursor(at point: CGPoint) -> NSCursor {
-        if let field = textEditor?.field, field.frame.contains(point) { return .iBeam }
-        if case .move = selectionGesture { return .closedHand }
-        if case .resize(_, _, let edges) = selectionGesture { return cursor(for: edges) }
-        guard bounds.contains(point), !isOverToolbar(at: point), selectionGesture == nil,
-            let selection
-        else {
-            return .arrow
+    private func mouseCursor(at point: CGPoint) -> NSCursor {
+        if let field = textEntry?.field, field.frame.contains(point) { return .iBeam }
+        if !selection.isGrabbed {
+            guard bounds.contains(point), !isOverToolbar(at: point) else { return .arrow }
+            if tool != .selection, selection.rect?.contains(point) == true {
+                return tool == .text ? .iBeam : .arrow
+            }
         }
-
-        if tool != .selection && selection.contains(point) {
-            return tool == .text ? .iBeam : .arrow
-        }
-        guard let edges = ResizeEdges.at(point, in: selection) else { return .arrow }
-        return cursor(for: edges)
+        return selection.cursor(at: point)
     }
 
-    fileprivate func cursor(for edges: ResizeEdges) -> NSCursor {
-        let position: NSCursor.FrameResizePosition
-        switch edges {
-        case [.top, .left]: position = .topLeft
-        case [.top, .right]: position = .topRight
-        case [.bottom, .left]: position = .bottomLeft
-        case [.bottom, .right]: position = .bottomRight
-        case .top: position = .top
-        case .bottom: position = .bottom
-        case .left: position = .left
-        case .right: position = .right
-        default: return .openHand
-        }
-        return .frameResize(position: position, directions: .all)
-    }
-}
-
-extension CaptureView: NSTextFieldDelegate {
     private func beginText(at point: CGPoint) {
-        let width = min(260, bounds.width - 16)
-        let origin = CGPoint(
-            x: max(8, min(point.x, bounds.maxX - width - 8)),
-            y: max(8, min(point.y, bounds.maxY - 36)))
-        let field = NSTextField(
-            frame: CGRect(origin: origin, size: CGSize(width: width, height: 28)))
-        field.placeholderString = String(localized: "Enter text")
-        field.setAccessibilityLabel(String(localized: "Text on the screenshot"))
-        field.isBezeled = true
-        field.drawsBackground = true
-        field.font = .systemFont(ofSize: 15)
-        field.delegate = self
-        textEditor = (field, point)
+        let entry = TextEntry(at: point, in: bounds) { [weak self] in
+            self?.finishText(commit: true)
+        }
+        textEntry = entry
         // Keep the editor above the toolbar when a selection is close to a screen edge.
-        addSubview(field, positioned: .above, relativeTo: toolbar)
-        window?.makeFirstResponder(field)
+        addSubview(entry.field, positioned: .above, relativeTo: toolbar)
+        window?.makeFirstResponder(entry.field)
     }
 
     private func finishText(commit: Bool) {
-        guard let editor = textEditor else { return }
-        textEditor = nil
-        let text = (editor.field.currentEditor()?.string ?? editor.field.stringValue)
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        if commit && !text.isEmpty {
-            annotations.append(Annotation(shape: .text(text, editor.origin), ink: ink))
-        }
-        editor.field.delegate = nil
+        guard let entry = textEntry else { return }
+        textEntry = nil
+        if commit, let annotation = entry.annotation(ink: ink) { annotations.append(annotation) }
+        entry.field.delegate = nil
         window?.makeFirstResponder(self)
-        editor.field.removeFromSuperview()
+        entry.field.removeFromSuperview()
         refreshToolbar()
         needsDisplay = true
-    }
-
-    func controlTextDidEndEditing(_ notification: Notification) {
-        finishText(commit: true)
-    }
-
-    func control(_: NSControl, textView _: NSTextView, doCommandBy action: Selector) -> Bool {
-        guard action == #selector(NSResponder.insertNewline(_:)) else { return false }
-        finishText(commit: true)
-        return true
     }
 }

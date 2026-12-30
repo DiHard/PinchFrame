@@ -134,8 +134,7 @@ final class CaptureSession: CaptureViewDelegate {
     private func chooseDestination(_ name: String, type: UTType, save: @escaping (URL) -> Void) {
         let panel = system.dialogs.makeSavePanel(name, type)
         savePanel = panel
-        system.dialogs.activate()
-        hidePanels()
+        makeRoomForDialog()
         panel.chooseDestination { [weak self, weak panel] url in
             // A cancelled panel may answer after the session has already closed.
             guard let self, let panel, self.savePanel === panel else { return }
@@ -151,16 +150,18 @@ final class CaptureSession: CaptureViewDelegate {
         preview?.hide()
     }
 
+    /// The overlay would cover the dialog, so the panels come back only after the answer.
+    private func makeRoomForDialog() {
+        system.dialogs.activate()
+        hidePanels()
+    }
+
     private func showError(
         _ error: Error, title: String = String(localized: "Could not export the screenshot")
     ) {
-        system.dialogs.activate()
-        hidePanels()
-        let alert = NSAlert()
-        alert.messageText = title
-        alert.informativeText = error.localizedDescription
-        alert.addButton(withTitle: String(localized: "Go Back"))
-        _ = system.dialogs.runModal(alert)
+        makeRoomForDialog()
+        system.dialogs.showAlert(
+            title, detail: error.localizedDescription, dismiss: String(localized: "Go Back"))
         present()
     }
 }
@@ -218,19 +219,14 @@ extension CaptureSession {
     }
 
     private func showMicrophoneAccessHelp() {
-        system.dialogs.activate()
-        hidePanels()
-        let alert = NSAlert()
-        alert.messageText = String(localized: "Allow microphone access")
-        alert.informativeText =
-            String(localized: "Turn on PinchFrame in System Settings, or turn off “Voice”.")
-        alert.addButton(withTitle: String(localized: "Open Settings"))
-        alert.addButton(withTitle: String(localized: "Go Back"))
+        makeRoomForDialog()
         let settings = "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone"
-        let response = system.dialogs.runModal(alert)
-        if response == .alertFirstButtonReturn, let url = URL(string: settings) {
-            system.dialogs.open(url)
-        }
+        system.dialogs.showAlert(
+            String(localized: "Allow microphone access"),
+            detail: String(
+                localized: "Turn on PinchFrame in System Settings, or turn off “Voice”."),
+            help: (String(localized: "Open Settings"), settings),
+            dismiss: String(localized: "Go Back"))
         present()
     }
 

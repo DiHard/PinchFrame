@@ -165,12 +165,12 @@ func returnRendersTrimmedTextAtTheClickAndUndoRemovesIt(scale: Int) throws {
     let field = try editor.type("   АБ  ")
     let input = try #require(field.currentEditor() as? NSTextView)
     let other = #selector(NSResponder.moveRight(_:))
-    #expect(!editor.view.control(field, textView: input, doCommandBy: other))
+    #expect(field.delegate?.control?(field, textView: input, doCommandBy: other) == false)
     #expect(field.superview === editor.view)
     #expect(!editor.view.handleKey(try key(kVK_ANSI_C, "c", in: editor.window)))
     #expect(editor.board.data(forType: .png) == nil)
     let enter = #selector(NSResponder.insertNewline(_:))
-    #expect(editor.view.control(field, textView: input, doCommandBy: enter))
+    #expect(field.delegate?.control?(field, textView: input, doCommandBy: enter) == true)
     #expect(field.superview == nil)
     #expect(editor.window.firstResponder === editor.view)
     let text = try editor.view.png()
@@ -186,7 +186,7 @@ func returnRendersTrimmedTextAtTheClickAndUndoRemovesIt(scale: Int) throws {
     try editor.click("Undo (⌘Z)")
     #expect(try editor.view.png() == blank)
     let second = try editor.type("АБ")
-    editor.view.controlTextDidEndEditing(
+    second.delegate?.controlTextDidEndEditing?(
         Notification(name: NSControl.textDidEndEditingNotification, object: second))
     #expect(try editor.view.png() == text)
 }

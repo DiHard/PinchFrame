@@ -73,6 +73,15 @@
 		BA0000000000000000000020 /* PanelBase.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000020 /* PanelBase.swift */; };
 		BD0000000000000000000021 /* TemporaryFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000021 /* TemporaryFiles.swift */; };
 		BA0000000000000000000021 /* TemporaryFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000021 /* TemporaryFiles.swift */; };
+		BD0000000000000000000022 /* AreaSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000022 /* AreaSelection.swift */; };
+		BA0000000000000000000022 /* AreaSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000022 /* AreaSelection.swift */; };
+		BD0000000000000000000023 /* TextEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000023 /* TextEntry.swift */; };
+		BA0000000000000000000023 /* TextEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000023 /* TextEntry.swift */; };
+		BD0000000000000000000024 /* TestDesktop.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000024 /* TestDesktop.swift */; };
+		BD0000000000000000000025 /* TestInstallation.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000025 /* TestInstallation.swift */; };
+		BD0000000000000000000026 /* TestStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000026 /* TestStatus.swift */; };
+		BD0000000000000000000027 /* TestUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000027 /* TestUpdates.swift */; };
+		BD0000000000000000000028 /* VideoDesktop.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000028 /* VideoDesktop.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -122,6 +131,13 @@
 		BC000000000000000000001F /* CaptureDialogs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureDialogs.swift; sourceTree = "<group>"; };
 		BC0000000000000000000020 /* PanelBase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelBase.swift; sourceTree = "<group>"; };
 		BC0000000000000000000021 /* TemporaryFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemporaryFiles.swift; sourceTree = "<group>"; };
+		BC0000000000000000000022 /* AreaSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreaSelection.swift; sourceTree = "<group>"; };
+		BC0000000000000000000023 /* TextEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextEntry.swift; sourceTree = "<group>"; };
+		BC0000000000000000000024 /* TestDesktop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestDesktop.swift; sourceTree = "<group>"; };
+		BC0000000000000000000025 /* TestInstallation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestInstallation.swift; sourceTree = "<group>"; };
+		BC0000000000000000000026 /* TestStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestStatus.swift; sourceTree = "<group>"; };
+		BC0000000000000000000027 /* TestUpdates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestUpdates.swift; sourceTree = "<group>"; };
+		BC0000000000000000000028 /* VideoDesktop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoDesktop.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -144,14 +160,27 @@
 				BC0000000000000000000009 /* ScreenCaptureTests.swift */,
 				BC000000000000000000000A /* StatusMenuTests.swift */,
 				BC000000000000000000000B /* EditorTests.swift */,
-				BC000000000000000000000C /* CaptureTestSupport.swift */,
 				BC0000000000000000000014 /* InstallerTests.swift */,
 				BC0000000000000000000015 /* UpdateTests.swift */,
 				BE0000000000000000000065 /* GeometryTests.swift */,
 				BC0000000000000000000004 /* OverlayTests.swift */,
 				BC0000000000000000000002 /* TrackpadTests.swift */,
+				BF0000000000000000000008 /* Support */,
 			);
 			path = Tests;
+			sourceTree = "<group>";
+		};
+		BF0000000000000000000008 /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				BC000000000000000000000C /* CaptureTestSupport.swift */,
+				BC0000000000000000000024 /* TestDesktop.swift */,
+				BC0000000000000000000025 /* TestInstallation.swift */,
+				BC0000000000000000000026 /* TestStatus.swift */,
+				BC0000000000000000000027 /* TestUpdates.swift */,
+				BC0000000000000000000028 /* VideoDesktop.swift */,
+			);
+			path = Support;
 			sourceTree = "<group>";
 		};
 		A60000000000000000000002 = {
@@ -190,12 +219,14 @@
 			isa = PBXGroup;
 			children = (
 				A60000000000000000000064 /* Annotation.swift */,
+				BC0000000000000000000022 /* AreaSelection.swift */,
 				BC0000000000000000000005 /* CaptureExport.swift */,
 				BC0000000000000000000003 /* CaptureOverlay.swift */,
 				BC0000000000000000000019 /* CapturePanel.swift */,
 				A60000000000000000000066 /* CaptureToolbar.swift */,
 				A60000000000000000000067 /* CaptureView.swift */,
 				A6000000000000000000006A /* ScreenCapture.swift */,
+				BC0000000000000000000023 /* TextEntry.swift */,
 				BC000000000000000000001A /* ToolbarAction.swift */,
 				BC000000000000000000001B /* VideoRegion.swift */,
 			);
@@ -364,6 +395,13 @@
 				BD000000000000000000001F /* CaptureDialogs.swift in Sources */,
 				BD0000000000000000000020 /* PanelBase.swift in Sources */,
 				BD0000000000000000000021 /* TemporaryFiles.swift in Sources */,
+				BD0000000000000000000022 /* AreaSelection.swift in Sources */,
+				BD0000000000000000000023 /* TextEntry.swift in Sources */,
+				BD0000000000000000000024 /* TestDesktop.swift in Sources */,
+				BD0000000000000000000025 /* TestInstallation.swift in Sources */,
+				BD0000000000000000000026 /* TestStatus.swift in Sources */,
+				BD0000000000000000000027 /* TestUpdates.swift in Sources */,
+				BD0000000000000000000028 /* VideoDesktop.swift in Sources */,
 				BE0000000000000000000009 /* GeometryTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -398,6 +436,8 @@
 				BA000000000000000000001F /* CaptureDialogs.swift in Sources */,
 				BA0000000000000000000020 /* PanelBase.swift in Sources */,
 				BA0000000000000000000021 /* TemporaryFiles.swift in Sources */,
+				BA0000000000000000000022 /* AreaSelection.swift in Sources */,
+				BA0000000000000000000023 /* TextEntry.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
