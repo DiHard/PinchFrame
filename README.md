@@ -37,12 +37,13 @@ Instead of hunting for tiny resize handles, PinchFrame lets you drag any edge or
   - Optional microphone voice recording right from the capture toolbar.
   - Captures a subtle cursor glow and click-ring highlight in the recorded video while keeping recording controls hidden from the output.
   - Instant preview window after stopping: play back, copy the MP4 file to the clipboard (`⌘C`) to paste into Finder or messaging apps, or save (`⌘S`).
-- **Fast, unobtrusive, and 100% local**
+- **Fast, unobtrusive, and local**
   - Lives in the menu bar (`LSUIElement`) and keeps your active app's focus intact during capture.
   - Global shortcut `⌘⇧9` with automatic fallback to `⌥⌘⇧9` if `⌘⇧9` is taken.
   - Optional launch at login via `SMAppService`.
   - English and Russian interface that follows your Mac's language.
   - No cloud uploads, no accounts, no telemetry.
+  - Updates itself from GitHub when you agree. It goes online for nothing else, and you can turn the daily check off.
 
 ## Install
 
@@ -51,7 +52,13 @@ Instead of hunting for tiny resize handles, PinchFrame lets you drag any edge or
 3. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to the message about PinchFrame. Confirm with your password.
 4. The PinchFrame icon appears in the menu bar. Press **⌘⇧9** and allow screen recording when macOS asks.
 
-To update, download the new version and replace the old one in Applications. macOS may ask you to confirm its first launch again.
+### Updates
+
+When a new version is out, a dot appears in the PinchFrame icon. Right-click the icon and choose **Update to…**: PinchFrame shows what is new, downloads the version, checks its signature, replaces itself and restarts. macOS does not ask for permissions or **Open Anyway** again.
+
+PinchFrame asks GitHub about new versions at launch and once a day. To stop these checks, turn off **Check for Updates Automatically** in the same menu.
+
+Version 0.3.0 cannot update itself: download the new version once and replace the old one in Applications.
 
 ## How It Works
 
@@ -81,7 +88,7 @@ To update, download the new version and replace the old one in Applications. mac
 | Action | Shortcut / Gesture |
 |---|---|
 | Start capture / Stop recording | `⌘⇧9` (fallback `⌥⌘⇧9`) or left-click menu bar icon |
-| Open menu bar menu (launch at login, quit) | Right-click or Control-click menu bar icon |
+| Open menu bar menu (launch at login, updates, quit) | Right-click or Control-click menu bar icon |
 | Scale selection frame | Two-finger pinch on trackpad |
 | Nudge a single frame edge | Hover edge + two-finger swipe across it |
 | Undo last annotation | `⌘Z` |
@@ -104,7 +111,7 @@ python3 -B Native/build.py
 open Native/PinchFrame.app
 ```
 
-By default, `Native/build.py` builds a Release bundle signed ad hoc (`-`), verifies the signature, and atomically installs `Native/PinchFrame.app`.
+By default, `Native/build.py` builds a Release bundle signed ad hoc (`-`), verifies the signature, and atomically installs `Native/PinchFrame.app`. Such a copy refuses updates from GitHub, because they are signed with another certificate.
 
 ### Keeping macOS Permissions Across Rebuilds
 
@@ -153,6 +160,7 @@ All automated tests run on synthetic frames and isolated pasteboards — they do
 - `Native/Sources/VideoRecording.swift` & `VideoPanels.swift` — `SCRecordingOutput` video recording, cursor highlight overlay, live timer, and `AVPlayerView` preview.
 - `Native/Sources/CaptureSession.swift` & `CaptureExport.swift` — Session state machine, clipboard, save panels, and temporary video lifecycle.
 - `Native/Sources/PinchFrame.swift` & `GlobalShortcut.swift` — Menu-bar entry point, login item, permissions, and Carbon global hotkeys.
+- `Native/Sources/AppUpdate.swift` & `AppInstaller.swift` — Check for new GitHub releases, signature verification, and replacement of the installed app.
 - `Native/Sources/Localizable.xcstrings` — Russian translation of the interface; the English texts live in the code.
 - `Native/Installer` — Layout and background of the disk image window.
 

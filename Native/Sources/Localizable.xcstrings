@@ -81,6 +81,26 @@
         }
       }
     },
+    "Check for Updates Automatically" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверять обновления автоматически"
+          }
+        }
+      }
+    },
+    "Check for Updates…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить обновления…"
+          }
+        }
+      }
+    },
     "Close" : {
       "localizations" : {
         "ru" : {
@@ -147,6 +167,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Автозапуск не изменился"
+          }
+        }
+      }
+    },
+    "Could not check for updates" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось проверить обновления"
           }
         }
       }
@@ -231,6 +261,16 @@
         }
       }
     },
+    "Could not update PinchFrame" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось обновить PinchFrame"
+          }
+        }
+      }
+    },
     "Delete Recording" : {
       "localizations" : {
         "ru" : {
@@ -291,6 +331,16 @@
         }
       }
     },
+    "GitHub did not return the update. Try again later." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub не отдал обновление. Попробуйте позже."
+          }
+        }
+      }
+    },
     "Go Back" : {
       "localizations" : {
         "ru" : {
@@ -317,6 +367,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Маркер"
+          }
+        }
+      }
+    },
+    "Later" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Позже"
           }
         }
       }
@@ -351,6 +411,36 @@
         }
       }
     },
+    "Move PinchFrame to Applications, open it from there and try again." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенесите PinchFrame в «Программы», откройте оттуда и попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "Open Download Page" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть страницу загрузки"
+          }
+        }
+      }
+    },
+    "Open it again from Applications." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте его снова из «Программ»."
+          }
+        }
+      }
+    },
     "Open Settings" : {
       "localizations" : {
         "ru" : {
@@ -367,6 +457,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Оранжевый"
+          }
+        }
+      }
+    },
+    "PinchFrame %@ is available" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступна версия PinchFrame %@"
+          }
+        }
+      }
+    },
+    "PinchFrame is updated" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PinchFrame обновлён"
           }
         }
       }
@@ -691,6 +801,26 @@
         }
       }
     },
+    "The update is damaged or not signed by the PinchFrame developer." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновление повреждено или подписано не разработчиком PinchFrame."
+          }
+        }
+      }
+    },
+    "The update is not newer than this version." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновление не новее установленной версии."
+          }
+        }
+      }
+    },
     "The video cannot be recovered." : {
       "localizations" : {
         "ru" : {
@@ -731,12 +861,42 @@
         }
       }
     },
+    "Update" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновить"
+          }
+        }
+      }
+    },
+    "Update to %@…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновить до %@…"
+          }
+        }
+      }
+    },
     "Use ⌘⇧9" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Использовать ⌘⇧9"
+          }
+        }
+      }
+    },
+    "Version %@ is available" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступна версия %@"
           }
         }
       }
@@ -767,6 +927,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Жёлтый"
+          }
+        }
+      }
+    },
+    "You have the latest version" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас последняя версия"
+          }
+        }
+      }
+    },
+    "You have version %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас версия %@."
           }
         }
       }

@@ -35,6 +35,23 @@ struct CaptureDialogs {
         panel.nameFieldStringValue = name
         return panel
     }
+
+    /// Help adds a first button that opens the page where the user can solve the problem.
+    func showAlert(
+        _ title: String, detail: String, help: (button: String, page: String)? = nil,
+        dismiss: String = "OK"
+    ) {
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = detail
+        if let help { alert.addButton(withTitle: help.button) }
+        alert.addButton(withTitle: dismiss)
+        activate()
+        let response = runModal(alert)
+        if response == .alertFirstButtonReturn, let help, let page = URL(string: help.page) {
+            open(page)
+        }
+    }
 }
 
 func captureName(_ title: String) -> String {
@@ -61,7 +78,7 @@ struct VideoFile: Sendable {
         let staging = try manager.url(
             for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: destination,
             create: true)
-        defer { Self.remove(staging) }
+        defer { removeTemporary(staging) }
         let copy = staging.appendingPathComponent(url.lastPathComponent)
         try manager.copyItem(at: url, to: copy)
         var directory: ObjCBool = false
@@ -73,14 +90,14 @@ struct VideoFile: Sendable {
         }
     }
 
-    func discard() { Self.remove(url.deletingLastPathComponent()) }
+    func discard() { removeTemporary(url.deletingLastPathComponent()) }
+}
 
-    private static func remove(_ directory: URL) {
-        do {
-            try FileManager.default.removeItem(at: directory)
-        } catch {
-            Logger().error("Temporary recording cleanup: \(error.localizedDescription)")
-        }
+func removeTemporary(_ item: URL) {
+    do {
+        try FileManager.default.removeItem(at: item)
+    } catch {
+        Logger().error("Temporary files cleanup: \(error.localizedDescription)")
     }
 }
 

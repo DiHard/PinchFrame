@@ -10,7 +10,8 @@ final class TestDesktop {
     var requested: [CaptureShortcut] = []
     var released: [CaptureShortcut] = []
     var registered: [CaptureShortcut: EventHotKeyID] = [:]
-    var alerts: [String] = []
+    var shown: [NSAlert] = []
+    var alerts: [String] { shown.map(\.messageText) }
     var alertResponse = NSApplication.ModalResponse.alertSecondButtonReturn
     var opened: [URL] = []
     var allowed = false
@@ -22,6 +23,7 @@ final class TestDesktop {
     var microphoneRequests = 0
     var pointerLocation = CGPoint(x: -200000, y: -200000)
     var pressedMouseButtons = 0
+    let updates = TestUpdates()
 
     func application(
         status: TestStatus? = nil,
@@ -64,9 +66,10 @@ final class TestDesktop {
         system.dialogs.activate = {}
         system.dialogs.open = { self.opened.append($0) }
         system.dialogs.runModal = { alert in
-            self.alerts.append(alert.messageText)
+            self.shown.append(alert)
             return self.alertResponse
         }
+        system.update = updates.system
         return system
     }
 
