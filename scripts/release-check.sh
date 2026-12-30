@@ -70,8 +70,8 @@ build() {
         -e 's/WARNINGS_AS_ERRORS = YES/WARNINGS_AS_ERRORS = NO/' \
         "$native/PinchFrame.xcodeproj/project.pbxproj"
     sed -i.bak -e 's/ScreenshotApplication(statusButton: item.button)/ReleaseCheck.shared.application(item.button)/' \
-        "$native/Sources/PinchFrame.swift"
-    cat Native/Tests/ReleaseCheck.swift >>"$native/Sources/PinchFrame.swift"
+        "$native/Sources/App/PinchFrame.swift"
+    cat Native/Tests/ReleaseCheck.swift >>"$native/Sources/App/PinchFrame.swift"
     PINCHFRAME_SIGN_IDENTITY="$certificate" PINCHFRAME_SIGN_CERT_HASH="$certificate" \
         python3 -B "$native/build.py"
 }

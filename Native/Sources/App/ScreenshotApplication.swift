@@ -1,65 +1,6 @@
-import AVFoundation
 import AppKit
-import Carbon.HIToolbox
 import OSLog
-import ScreenCaptureKit
 import ServiceManagement
-
-@main
-enum PinchFrame {
-    @MainActor
-    static func main() {
-        let application = NSApplication.shared
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        let delegate = ScreenshotApplication(statusButton: item.button)
-        application.delegate = delegate
-        application.setActivationPolicy(.accessory)
-        withExtendedLifetime((delegate, item)) { application.run() }
-    }
-}
-
-@MainActor
-protocol LoginItem {
-    var status: SMAppService.Status { get }
-    func register() throws
-    func unregister() throws
-}
-
-extension SMAppService: LoginItem {}
-
-@MainActor
-struct CaptureSystem {
-    var registerKey: GlobalShortcut.RegisterKey = GlobalShortcut.registerSystemKey
-    var activationCenter = NSWorkspace.shared.notificationCenter
-    var frontmostApplication: () -> NSRunningApplication? = {
-        NSWorkspace.shared.frontmostApplication
-    }
-    var currentEvent: () -> NSEvent? = { NSApp.currentEvent }
-    var loginItem: () -> any LoginItem = { SMAppService.mainApp }
-    var hasAccess: () -> Bool = CGPreflightScreenCaptureAccess
-    var requestAccess: () -> Bool = CGRequestScreenCaptureAccess
-    var microphoneStatus: () -> AVAuthorizationStatus = {
-        AVCaptureDevice.authorizationStatus(for: .audio)
-    }
-    var requestMicrophoneAccess: @MainActor () async -> Bool = {
-        await AVCaptureDevice.requestAccess(for: .audio)
-    }
-    var recordMicrophone: () -> Bool = {
-        UserDefaults.standard.object(forKey: "recordMicrophone") as? Bool ?? true
-    }
-    var setRecordMicrophone: (Bool) -> Void = {
-        UserDefaults.standard.set($0, forKey: "recordMicrophone")
-    }
-    var pointerLocation: () -> CGPoint = { NSEvent.mouseLocation }
-    var pressedMouseButtons: () -> Int = { NSEvent.pressedMouseButtons }
-    var capture: @MainActor () async throws -> [CapturedDisplay] = {
-        try await CapturedDisplay.capture()
-    }
-    var makeStream: VideoRecording.MakeStream = VideoRecording.makeStream
-    var clipboard = CaptureClipboard(.general)
-    var dialogs = CaptureDialogs()
-    var update = UpdateSystem()
-}
 
 @MainActor
 final class ScreenshotApplication: NSObject, NSApplicationDelegate {
@@ -304,37 +245,4 @@ final class ScreenshotApplication: NSObject, NSApplicationDelegate {
     @objc private func toggleAutomaticUpdates() { updater.toggleAutomatic() }
 
     @objc private func quit() { NSApp.terminate(nil) }
-}
-
-// A nonactivating capture panel takes keyboard focus without making this app active.
-// Observe workspace switches for the lifetime of the app, including repeated captures.
-@MainActor
-final class ActivationMonitor: NSObject {
-    private let center: NotificationCenter
-    private let ownProcess: pid_t
-    private let onSwitch: () -> Void
-
-    init(center: NotificationCenter, ownProcess: pid_t, onSwitch: @escaping () -> Void) {
-        self.center = center
-        self.ownProcess = ownProcess
-        self.onSwitch = onSwitch
-        super.init()
-        center.addObserver(
-            self, selector: #selector(frontmostApplicationDidChange(_:)),
-            name: NSWorkspace.didActivateApplicationNotification, object: nil
-        )
-    }
-
-    func stop() {
-        center.removeObserver(self)
-    }
-
-    @objc private func frontmostApplicationDidChange(_ notification: Notification) {
-        guard
-            let application = notification.userInfo?[NSWorkspace.applicationUserInfoKey]
-                as? NSRunningApplication,
-            application.processIdentifier != ownProcess
-        else { return }
-        onSwitch()
-    }
 }

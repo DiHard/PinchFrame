@@ -17,12 +17,12 @@ function_body_length:
 
 custom_rules:
   geometry_imports:
-    included: 'Native/Sources/SelectionGeometry\.swift$'
+    included: 'Native/Sources/Geometry/.*\.swift$'
     regex: '(?m)^\s*(?:@\w+\s+)?import\s+(?!CoreGraphics\b)'
     message: "Расчёты границ могут импортировать только CoreGraphics."
     severity: error
   geometry_is_pure:
-    included: 'Native/Sources/SelectionGeometry\.swift$'
+    included: 'Native/Sources/Geometry/.*\.swift$'
     regex: '\b(?:Date\s*\(|Date\.now|CFAbsoluteTimeGetCurrent|arc4random\w*|random\s*\(|ProcessInfo|URLSession|FileManager|FileHandle|UserDefaults|SystemRandomNumberGenerator|Data\s*\(contentsOf:)'
     message: "Передавайте внешние данные в расчёты параметрами."
     severity: error

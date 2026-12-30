@@ -11,7 +11,7 @@ uv run --locked coverage lcov -q -o build/python.info
 uv run --locked coverage xml -q -o build/coverage.xml
 
 # Diff-cover ignores missing files. Require coverage data for every source instead.
-for file in Native/Sources/*.swift Native/build.py; do
+for file in Native/Sources/*/*.swift Native/build.py; do
     grep -Fxq "SF:$file" build/swift.info build/python.info || {
         echo "В отчёте покрытия отсутствует $file" >&2
         exit 1

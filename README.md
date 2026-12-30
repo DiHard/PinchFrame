@@ -153,15 +153,15 @@ All automated tests run on synthetic frames and isolated pasteboards — they do
 
 ## Architecture
 
-- `Native/Sources/SelectionGeometry.swift` — Pure `CoreGraphics` geometry for hit-testing edges/corners, drag/pinch/scroll resizing, and pixel-exact cropping (verified standalone by `make arch`).
-- `Native/Sources/ScreenCapture.swift` — Multi-display capture via `ScreenCaptureKit` and PNG rendering.
-- `Native/Sources/CaptureOverlay.swift` & `CaptureView.swift` — Selection overlay, edge highlights, trackpad gestures, and interactive editing.
-- `Native/Sources/Annotation.swift` & `CaptureToolbar.swift` — Vector annotations and floating toolbar.
-- `Native/Sources/VideoRecording.swift` & `VideoPanels.swift` — `SCRecordingOutput` video recording, cursor highlight overlay, live timer, and `AVPlayerView` preview.
-- `Native/Sources/CaptureSession.swift` & `CaptureExport.swift` — Session state machine, clipboard, save panels, and temporary video lifecycle.
-- `Native/Sources/PinchFrame.swift` & `GlobalShortcut.swift` — Menu-bar entry point, login item, permissions, and Carbon global hotkeys.
-- `Native/Sources/AppUpdate.swift` & `AppInstaller.swift` — Check for new GitHub releases, signature verification, and replacement of the installed app.
-- `Native/Sources/Localizable.xcstrings` — Russian translation of the interface; the English texts live in the code.
+The app is a single Xcode target split into folders. Each folder uses only the ones listed for it, and `make arch` checks that:
+
+- `Native/Sources/Geometry` — Pure `CoreGraphics` geometry for hit-testing edges/corners, drag/pinch/scroll resizing, and pixel-exact cropping. Uses no other folder and compiles standalone.
+- `Native/Sources/Shared` — Dialogs, the base panel with the palette, and temporary file cleanup. Uses no other folder.
+- `Native/Sources/Capture` — Multi-display capture via `ScreenCaptureKit`, selection overlay, trackpad gestures, vector annotations, floating toolbar, PNG rendering, and clipboard. Uses `Geometry` and `Shared`.
+- `Native/Sources/Video` — `SCRecordingOutput` video recording, cursor highlight overlay, live timer, and `AVPlayerView` preview. Uses `Geometry`, `Shared`, and `Capture`.
+- `Native/Sources/Update` — Check for new GitHub releases, signature verification, and replacement of the installed app. Uses `Shared`.
+- `Native/Sources/App` — Menu-bar entry point, login item, permissions, Carbon global hotkeys, and the session that leads from selection to recording and preview. Uses all of them.
+- `Native/Sources/Resources` — App icon, `Info.plist`, entitlements, and the Russian translation of the interface; the English texts live in the code.
 - `Native/Installer` — Layout and background of the disk image window.
 
 ## License

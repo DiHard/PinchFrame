@@ -86,7 +86,7 @@ baseline:
 	$(UV) python scripts/check-baseline.py --base "$(BASE)" $(BASELINE_FILES)
 	bash quality/initial-baseline.sh "$(BASE)" $(BASELINE_FILES)
 
-DOMAIN := Native/Sources/SelectionGeometry.swift
+DOMAIN := Native/Sources/Geometry/*.swift
 PERIPHERY := build/bin/periphery scan --project Native/PinchFrame.xcodeproj \
              --schemes PinchFrame --disable-update-check --quiet --relative-results \
              --index-store-path build/DerivedData/Index.noindex/DataStore
@@ -98,6 +98,7 @@ complexity:
 	$(QUIET) complexipy $(UV) complexipy --plain Native
 
 arch:
+	$(UV) python quality/layers.py
 	$(SWIFTLINT) --only-rule geometry_imports --only-rule geometry_is_pure --only-rule no_commands_or_raw_sql
 	xcrun swiftc -swift-version 6 -warnings-as-errors -typecheck -module-cache-path build/modules $(DOMAIN)
 	$(UV) ruff check -q --select S102,S307,S602,S603,S604,S605,S606,S607,S608 Native

@@ -11,7 +11,7 @@
 		BE0000000000000000000003 /* CaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A60000000000000000000067 /* CaptureView.swift */; };
 		BD0000000000000000000003 /* CaptureOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000003 /* CaptureOverlay.swift */; };
 		BD0000000000000000000005 /* CaptureExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000005 /* CaptureExport.swift */; };
-		BD0000000000000000000006 /* VideoPanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000006 /* VideoPanels.swift */; };
+		BD0000000000000000000006 /* RecordingIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000006 /* RecordingIndicator.swift */; };
 		BD0000000000000000000007 /* VideoRecording.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000007 /* VideoRecording.swift */; };
 		BE0000000000000000000004 /* GlobalShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = A60000000000000000000068 /* GlobalShortcut.swift */; };
 		BE0000000000000000000005 /* PinchFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = A60000000000000000000069 /* PinchFrame.swift */; };
@@ -38,7 +38,7 @@
 		A600000000000000000000CB /* CaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A60000000000000000000067 /* CaptureView.swift */; };
 		BA0000000000000000000003 /* CaptureOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000003 /* CaptureOverlay.swift */; };
 		BA0000000000000000000005 /* CaptureExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000005 /* CaptureExport.swift */; };
-		BA0000000000000000000006 /* VideoPanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000006 /* VideoPanels.swift */; };
+		BA0000000000000000000006 /* RecordingIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000006 /* RecordingIndicator.swift */; };
 		BA0000000000000000000007 /* VideoRecording.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000007 /* VideoRecording.swift */; };
 		BA0000000000000000000012 /* AppInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000012 /* AppInstaller.swift */; };
 		BA0000000000000000000013 /* AppUpdate.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000013 /* AppUpdate.swift */; };
@@ -49,6 +49,30 @@
 		BA000000000000000000000F /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = BC000000000000000000000F /* AppIcon.icon */; };
 		BA0000000000000000000010 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000010 /* Localizable.xcstrings */; };
 		BA0000000000000000000011 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000011 /* InfoPlist.xcstrings */; };
+		BD0000000000000000000016 /* ScreenshotApplication.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000016 /* ScreenshotApplication.swift */; };
+		BA0000000000000000000016 /* ScreenshotApplication.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000016 /* ScreenshotApplication.swift */; };
+		BD0000000000000000000017 /* CaptureSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000017 /* CaptureSystem.swift */; };
+		BA0000000000000000000017 /* CaptureSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000017 /* CaptureSystem.swift */; };
+		BD0000000000000000000018 /* ActivationMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000018 /* ActivationMonitor.swift */; };
+		BA0000000000000000000018 /* ActivationMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000018 /* ActivationMonitor.swift */; };
+		BD0000000000000000000019 /* CapturePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000019 /* CapturePanel.swift */; };
+		BA0000000000000000000019 /* CapturePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000019 /* CapturePanel.swift */; };
+		BD000000000000000000001A /* ToolbarAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC000000000000000000001A /* ToolbarAction.swift */; };
+		BA000000000000000000001A /* ToolbarAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC000000000000000000001A /* ToolbarAction.swift */; };
+		BD000000000000000000001B /* VideoRegion.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC000000000000000000001B /* VideoRegion.swift */; };
+		BA000000000000000000001B /* VideoRegion.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC000000000000000000001B /* VideoRegion.swift */; };
+		BD000000000000000000001C /* VideoPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC000000000000000000001C /* VideoPanel.swift */; };
+		BA000000000000000000001C /* VideoPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC000000000000000000001C /* VideoPanel.swift */; };
+		BD000000000000000000001D /* CursorHighlight.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC000000000000000000001D /* CursorHighlight.swift */; };
+		BA000000000000000000001D /* CursorHighlight.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC000000000000000000001D /* CursorHighlight.swift */; };
+		BD000000000000000000001E /* VideoPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC000000000000000000001E /* VideoPreview.swift */; };
+		BA000000000000000000001E /* VideoPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC000000000000000000001E /* VideoPreview.swift */; };
+		BD000000000000000000001F /* CaptureDialogs.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC000000000000000000001F /* CaptureDialogs.swift */; };
+		BA000000000000000000001F /* CaptureDialogs.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC000000000000000000001F /* CaptureDialogs.swift */; };
+		BD0000000000000000000020 /* PanelBase.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000020 /* PanelBase.swift */; };
+		BA0000000000000000000020 /* PanelBase.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000020 /* PanelBase.swift */; };
+		BD0000000000000000000021 /* TemporaryFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000021 /* TemporaryFiles.swift */; };
+		BA0000000000000000000021 /* TemporaryFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000021 /* TemporaryFiles.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -72,7 +96,7 @@
 		A60000000000000000000067 /* CaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureView.swift; sourceTree = "<group>"; };
 		BC0000000000000000000003 /* CaptureOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureOverlay.swift; sourceTree = "<group>"; };
 		BC0000000000000000000005 /* CaptureExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureExport.swift; sourceTree = "<group>"; };
-		BC0000000000000000000006 /* VideoPanels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPanels.swift; sourceTree = "<group>"; };
+		BC0000000000000000000006 /* RecordingIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingIndicator.swift; sourceTree = "<group>"; };
 		BC0000000000000000000007 /* VideoRecording.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoRecording.swift; sourceTree = "<group>"; };
 		BC0000000000000000000012 /* AppInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInstaller.swift; sourceTree = "<group>"; };
 		BC0000000000000000000013 /* AppUpdate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdate.swift; sourceTree = "<group>"; };
@@ -86,6 +110,18 @@
 		BC0000000000000000000010 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		BC0000000000000000000011 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		A6000000000000000000000D /* PinchFrame.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PinchFrame.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BC0000000000000000000016 /* ScreenshotApplication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotApplication.swift; sourceTree = "<group>"; };
+		BC0000000000000000000017 /* CaptureSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureSystem.swift; sourceTree = "<group>"; };
+		BC0000000000000000000018 /* ActivationMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivationMonitor.swift; sourceTree = "<group>"; };
+		BC0000000000000000000019 /* CapturePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturePanel.swift; sourceTree = "<group>"; };
+		BC000000000000000000001A /* ToolbarAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolbarAction.swift; sourceTree = "<group>"; };
+		BC000000000000000000001B /* VideoRegion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoRegion.swift; sourceTree = "<group>"; };
+		BC000000000000000000001C /* VideoPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPanel.swift; sourceTree = "<group>"; };
+		BC000000000000000000001D /* CursorHighlight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CursorHighlight.swift; sourceTree = "<group>"; };
+		BC000000000000000000001E /* VideoPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPreview.swift; sourceTree = "<group>"; };
+		BC000000000000000000001F /* CaptureDialogs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureDialogs.swift; sourceTree = "<group>"; };
+		BC0000000000000000000020 /* PanelBase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelBase.swift; sourceTree = "<group>"; };
+		BC0000000000000000000021 /* TemporaryFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemporaryFiles.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -126,27 +162,95 @@
 		A60000000000000000000003 /* PinchFrame */ = {
 			isa = PBXGroup;
 			children = (
-				A60000000000000000000064 /* Annotation.swift */,
-				A60000000000000000000065 /* CaptureSession.swift */,
-				A60000000000000000000066 /* CaptureToolbar.swift */,
-				A60000000000000000000067 /* CaptureView.swift */,
-				BC0000000000000000000003 /* CaptureOverlay.swift */,
-				BC0000000000000000000005 /* CaptureExport.swift */,
-				BC0000000000000000000006 /* VideoPanels.swift */,
-				BC0000000000000000000007 /* VideoRecording.swift */,
-				BC0000000000000000000012 /* AppInstaller.swift */,
-				BC0000000000000000000013 /* AppUpdate.swift */,
-				A60000000000000000000068 /* GlobalShortcut.swift */,
-				A60000000000000000000069 /* PinchFrame.swift */,
-				A6000000000000000000006A /* ScreenCapture.swift */,
-				A6000000000000000000006B /* SelectionGeometry.swift */,
-				A6000000000000000000000C /* Info.plist */,
-				BC000000000000000000000D /* PinchFrame.entitlements */,
-				BC000000000000000000000F /* AppIcon.icon */,
-				BC0000000000000000000010 /* Localizable.xcstrings */,
-				BC0000000000000000000011 /* InfoPlist.xcstrings */,
+				BF0000000000000000000001 /* App */,
+				BF0000000000000000000002 /* Capture */,
+				BF0000000000000000000003 /* Geometry */,
+				BF0000000000000000000004 /* Resources */,
+				BF0000000000000000000005 /* Shared */,
+				BF0000000000000000000006 /* Update */,
+				BF0000000000000000000007 /* Video */,
 			);
 			path = Sources;
+			sourceTree = "<group>";
+		};
+		BF0000000000000000000001 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				BC0000000000000000000018 /* ActivationMonitor.swift */,
+				A60000000000000000000065 /* CaptureSession.swift */,
+				BC0000000000000000000017 /* CaptureSystem.swift */,
+				A60000000000000000000068 /* GlobalShortcut.swift */,
+				A60000000000000000000069 /* PinchFrame.swift */,
+				BC0000000000000000000016 /* ScreenshotApplication.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		BF0000000000000000000002 /* Capture */ = {
+			isa = PBXGroup;
+			children = (
+				A60000000000000000000064 /* Annotation.swift */,
+				BC0000000000000000000005 /* CaptureExport.swift */,
+				BC0000000000000000000003 /* CaptureOverlay.swift */,
+				BC0000000000000000000019 /* CapturePanel.swift */,
+				A60000000000000000000066 /* CaptureToolbar.swift */,
+				A60000000000000000000067 /* CaptureView.swift */,
+				A6000000000000000000006A /* ScreenCapture.swift */,
+				BC000000000000000000001A /* ToolbarAction.swift */,
+				BC000000000000000000001B /* VideoRegion.swift */,
+			);
+			path = Capture;
+			sourceTree = "<group>";
+		};
+		BF0000000000000000000003 /* Geometry */ = {
+			isa = PBXGroup;
+			children = (
+				A6000000000000000000006B /* SelectionGeometry.swift */,
+			);
+			path = Geometry;
+			sourceTree = "<group>";
+		};
+		BF0000000000000000000004 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				BC000000000000000000000F /* AppIcon.icon */,
+				A6000000000000000000000C /* Info.plist */,
+				BC0000000000000000000011 /* InfoPlist.xcstrings */,
+				BC0000000000000000000010 /* Localizable.xcstrings */,
+				BC000000000000000000000D /* PinchFrame.entitlements */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		BF0000000000000000000005 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				BC000000000000000000001F /* CaptureDialogs.swift */,
+				BC0000000000000000000020 /* PanelBase.swift */,
+				BC0000000000000000000021 /* TemporaryFiles.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		BF0000000000000000000006 /* Update */ = {
+			isa = PBXGroup;
+			children = (
+				BC0000000000000000000012 /* AppInstaller.swift */,
+				BC0000000000000000000013 /* AppUpdate.swift */,
+			);
+			path = Update;
+			sourceTree = "<group>";
+		};
+		BF0000000000000000000007 /* Video */ = {
+			isa = PBXGroup;
+			children = (
+				BC000000000000000000001D /* CursorHighlight.swift */,
+				BC0000000000000000000006 /* RecordingIndicator.swift */,
+				BC000000000000000000001C /* VideoPanel.swift */,
+				BC000000000000000000001E /* VideoPreview.swift */,
+				BC0000000000000000000007 /* VideoRecording.swift */,
+			);
+			path = Video;
 			sourceTree = "<group>";
 		};
 		A60000000000000000000004 /* Products */ = {
@@ -228,7 +332,7 @@
 				BE0000000000000000000003 /* CaptureView.swift in Sources */,
 				BD0000000000000000000003 /* CaptureOverlay.swift in Sources */,
 				BD0000000000000000000005 /* CaptureExport.swift in Sources */,
-				BD0000000000000000000006 /* VideoPanels.swift in Sources */,
+				BD0000000000000000000006 /* RecordingIndicator.swift in Sources */,
 				BD0000000000000000000007 /* VideoRecording.swift in Sources */,
 				BE0000000000000000000004 /* GlobalShortcut.swift in Sources */,
 				BE0000000000000000000005 /* PinchFrame.swift in Sources */,
@@ -248,6 +352,18 @@
 				BD0000000000000000000013 /* AppUpdate.swift in Sources */,
 				BD0000000000000000000014 /* InstallerTests.swift in Sources */,
 				BD0000000000000000000015 /* UpdateTests.swift in Sources */,
+				BD0000000000000000000016 /* ScreenshotApplication.swift in Sources */,
+				BD0000000000000000000017 /* CaptureSystem.swift in Sources */,
+				BD0000000000000000000018 /* ActivationMonitor.swift in Sources */,
+				BD0000000000000000000019 /* CapturePanel.swift in Sources */,
+				BD000000000000000000001A /* ToolbarAction.swift in Sources */,
+				BD000000000000000000001B /* VideoRegion.swift in Sources */,
+				BD000000000000000000001C /* VideoPanel.swift in Sources */,
+				BD000000000000000000001D /* CursorHighlight.swift in Sources */,
+				BD000000000000000000001E /* VideoPreview.swift in Sources */,
+				BD000000000000000000001F /* CaptureDialogs.swift in Sources */,
+				BD0000000000000000000020 /* PanelBase.swift in Sources */,
+				BD0000000000000000000021 /* TemporaryFiles.swift in Sources */,
 				BE0000000000000000000009 /* GeometryTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -262,7 +378,7 @@
 				A600000000000000000000CB /* CaptureView.swift in Sources */,
 				BA0000000000000000000003 /* CaptureOverlay.swift in Sources */,
 				BA0000000000000000000005 /* CaptureExport.swift in Sources */,
-				BA0000000000000000000006 /* VideoPanels.swift in Sources */,
+				BA0000000000000000000006 /* RecordingIndicator.swift in Sources */,
 				BA0000000000000000000007 /* VideoRecording.swift in Sources */,
 				BA0000000000000000000012 /* AppInstaller.swift in Sources */,
 				BA0000000000000000000013 /* AppUpdate.swift in Sources */,
@@ -270,6 +386,18 @@
 				A600000000000000000000CD /* PinchFrame.swift in Sources */,
 				A600000000000000000000CE /* ScreenCapture.swift in Sources */,
 				A600000000000000000000CF /* SelectionGeometry.swift in Sources */,
+				BA0000000000000000000016 /* ScreenshotApplication.swift in Sources */,
+				BA0000000000000000000017 /* CaptureSystem.swift in Sources */,
+				BA0000000000000000000018 /* ActivationMonitor.swift in Sources */,
+				BA0000000000000000000019 /* CapturePanel.swift in Sources */,
+				BA000000000000000000001A /* ToolbarAction.swift in Sources */,
+				BA000000000000000000001B /* VideoRegion.swift in Sources */,
+				BA000000000000000000001C /* VideoPanel.swift in Sources */,
+				BA000000000000000000001D /* CursorHighlight.swift in Sources */,
+				BA000000000000000000001E /* VideoPreview.swift in Sources */,
+				BA000000000000000000001F /* CaptureDialogs.swift in Sources */,
+				BA0000000000000000000020 /* PanelBase.swift in Sources */,
+				BA0000000000000000000021 /* TemporaryFiles.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -326,12 +454,12 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = Sources/PinchFrame.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Sources/Resources/PinchFrame.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 6;
 				ENABLE_HARDENED_RUNTIME = YES;
-				INFOPLIST_FILE = Sources/Info.plist;
+				INFOPLIST_FILE = Sources/Resources/Info.plist;
 				MARKETING_VERSION = 0.4.0;
 				OTHER_CODE_SIGN_FLAGS = "--timestamp=none";
 				PRODUCT_BUNDLE_IDENTIFIER = io.github.dihard.pinchframe;
@@ -343,12 +471,12 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = Sources/PinchFrame.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Sources/Resources/PinchFrame.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 6;
 				ENABLE_HARDENED_RUNTIME = YES;
-				INFOPLIST_FILE = Sources/Info.plist;
+				INFOPLIST_FILE = Sources/Resources/Info.plist;
 				MARKETING_VERSION = 0.4.0;
 				OTHER_CODE_SIGN_FLAGS = "--timestamp=none";
 				PRODUCT_BUNDLE_IDENTIFIER = io.github.dihard.pinchframe;

@@ -1,49 +1,4 @@
 import AppKit
-import Carbon.HIToolbox
-
-enum CapturePalette {
-    static let surface = NSColor(srgbRed: 0.133, green: 0.145, blue: 0.165, alpha: 1)
-    static let frame = NSColor(srgbRed: 0.655, green: 0.78, blue: 1, alpha: 1)
-    static let activeFrame = NSColor(srgbRed: 1, green: 0.81, blue: 0.38, alpha: 1)
-    static let selectedButton = NSColor(srgbRed: 0.56, green: 0.65, blue: 0.96, alpha: 1)
-    static let copyButton = NSColor(srgbRed: 0.65, green: 0.72, blue: 1, alpha: 1)
-    static let accentForeground = NSColor(srgbRed: 0.06, green: 0.08, blue: 0.12, alpha: 1)
-    static let recording = NSColor(srgbRed: 1, green: 0.5, blue: 0.46, alpha: 1)
-}
-
-enum ToolbarAction: Equatable {
-    case tool(CaptureTool)
-    case color(InkColor)
-    case microphone(Bool)
-    case undo, record, copy, save, cancel
-
-    static func shortcut(_ event: NSEvent) -> Self? {
-        if event.keyCode == kVK_Escape { return .cancel }
-        guard event.modifierFlags.intersection([.command, .option, .control, .shift]) == .command
-        else { return nil }
-        switch Int(event.keyCode) {
-        case kVK_ANSI_C: return .copy
-        case kVK_ANSI_S: return .save
-        case kVK_ANSI_R: return .record
-        case kVK_ANSI_Z: return .undo
-        default: return nil
-        }
-    }
-}
-
-// Nonactivating panels can receive the same shortcut through either AppKit path.
-class ShortcutPanel: NSPanel {
-    var handleKey: ((NSEvent) -> Bool)?
-
-    override func sendEvent(_ event: NSEvent) {
-        if event.type == .keyDown, handleKey?(event) == true { return }
-        super.sendEvent(event)
-    }
-
-    override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        handleKey?(event) == true || super.performKeyEquivalent(with: event)
-    }
-}
 
 private enum ToolbarMetrics {
     static let buttonSize: CGFloat = 30

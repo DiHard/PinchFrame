@@ -11,7 +11,7 @@ from pathlib import Path
 
 DIRECTORY = Path(__file__).resolve().parent
 APP = DIRECTORY / "PinchFrame.app"
-ENTITLEMENTS = DIRECTORY / "Sources" / "PinchFrame.entitlements"
+ENTITLEMENTS = DIRECTORY / "Sources" / "Resources" / "PinchFrame.entitlements"
 BUNDLE_ID = "io.github.dihard.pinchframe"
 RENAME_SWAP = 0x00000002
 RENAME_EXCL = 0x00000004
