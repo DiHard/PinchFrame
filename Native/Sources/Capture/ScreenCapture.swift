@@ -93,6 +93,11 @@ struct CapturedDisplay {
         geometry.pixelRect(for: selection)
     }
 
+    /// The size of one pixel in points.
+    var pixelSize: CGSize {
+        CGSize(width: 1 / geometry.scaleX, height: 1 / geometry.scaleY)
+    }
+
     func png(for selection: CGRect, annotations: [Annotation]) throws -> Data {
         let pixels = pixelRect(for: selection)
         guard !pixels.isEmpty, let crop = image.cropping(to: pixels) else {

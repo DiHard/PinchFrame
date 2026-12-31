@@ -154,14 +154,13 @@ final class CaptureView: NSView {
         updateCursor(at: point)
     }
 
-    private var canResizeWithTrackpad: Bool {
+    private var canAdjustSelection: Bool {
         !selection.isGrabbed && drawing == nil && textEntry == nil
     }
 
     override func magnify(with event: NSEvent) {
         defer { updateCursor(at: location(of: event)) }
-        guard selection.rect != nil, canResizeWithTrackpad, !event.phase.contains(.cancelled)
-        else {
+        guard selection.rect != nil, canAdjustSelection, !event.phase.contains(.cancelled) else {
             selection.endPinch()
             super.magnify(with: event)
             return
@@ -176,7 +175,7 @@ final class CaptureView: NSView {
         }
 
         let point = location(of: event)
-        if canResizeWithTrackpad {
+        if canAdjustSelection {
             // In the flipped view the sides follow the fingers with either scrolling preference.
             let direction: CGFloat = event.isDirectionInvertedFromDevice ? 1 : -1
             let delta = CGVector(
@@ -206,13 +205,24 @@ final class CaptureView: NSView {
 
 extension CaptureView {
     func handleKey(_ event: NSEvent) -> Bool {
-        guard let action = ToolbarAction.shortcut(event) else { return false }
+        guard let action = ToolbarAction.shortcut(event) else { return moveSelection(with: event) }
         if action == .cancel {
             if textEntry != nil { finishText(commit: false) } else { perform(action) }
             return true
         }
         guard textEntry == nil, selection.rect != nil else { return false }
         perform(action)
+        return true
+    }
+
+    /// False leaves the key to the text field, where the arrows move the insertion point.
+    private func moveSelection(with event: NSEvent) -> Bool {
+        guard let window, selection.rect != nil, canAdjustSelection,
+            let offset = event.arrowOffset(pixel: snapshot.pixelSize)
+        else { return false }
+        selection.move(by: offset, in: bounds)
+        // The area has moved under a still pointer.
+        updateCursor(at: convert(window.mouseLocationOutsideOfEventStream, from: nil))
         return true
     }
 
@@ -266,7 +276,7 @@ extension CaptureView {
         mouseCursor(at: point).set()
         if let edges = selection.movingEdges {
             highlightedEdges = edges
-        } else if canResizeWithTrackpad, bounds.contains(point) {
+        } else if canAdjustSelection, bounds.contains(point) {
             highlightedEdges = selection.scrollEdges(at: point)
         } else {
             highlightedEdges = []

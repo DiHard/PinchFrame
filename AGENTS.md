@@ -1,6 +1,6 @@
 # PinchFrame
 
-PinchFrame — лёгкое нативное приложение для macOS (Apple silicon, Swift), которое делает снимки экрана с быстрой разметкой и записывает видео выделенной области экрана. Рамку выделения можно тянуть за любую сторону или угол, перемещать за середину, а на трекпаде — масштабировать щипком двумя пальцами и сдвигать отдельную грань жестом поперёк неё.
+PinchFrame — лёгкое нативное приложение для macOS (Apple silicon, Swift), которое делает снимки экрана с быстрой разметкой и записывает видео выделенной области экрана. Рамку выделения можно тянуть за любую сторону или угол, перемещать за середину или стрелками на клавиатуре, а на трекпаде — масштабировать щипком двумя пальцами и сдвигать отдельную грань жестом поперёк неё.
 
 ## Сборка на Swift
 
@@ -108,7 +108,7 @@ PinchFrame — лёгкое нативное приложение для macOS (
 - Зоны захвата, перемещение и масштабирование рамки, границы в пикселях — только `Native/Sources/Geometry/SelectionGeometry.swift`. Размер в редакторе и обрезка PNG используют один расчёт `DisplayGeometry.pixelRect`.
 - События мыши, трекпада и клавиатуры принимает `CaptureView.swift`. Где стоит рамка, какой жест её сейчас меняет и какой при этом указатель, знает `AreaSelection.swift`. Поле для ввода текста — `TextEntry.swift`.
 - Захват дисплеев и подготовка PNG — `ScreenCapture.swift`. Рамка, подсветка граней и подписи — `CaptureOverlay.swift`. Разметка в редакторе и на снимке использует один метод `Annotation.draw` в `Annotation.swift`.
-- Разрешение macOS проверяет `ScreenshotApplication.startCapture` в `ScreenshotApplication.swift`. Там же настраиваются кнопка в строке меню и автозапуск. Глобальные сочетания клавиш задаёт `GlobalShortcut.swift`, команды редактора и просмотра — `ToolbarAction.shortcut` в `ToolbarAction.swift`.
+- Разрешение macOS проверяет `ScreenshotApplication.startCapture` в `ScreenshotApplication.swift`. Там же настраиваются кнопка в строке меню и автозапуск. Глобальные сочетания клавиш задаёт `GlobalShortcut.swift`, команды редактора и просмотра — `ToolbarAction.shortcut` в `ToolbarAction.swift`, шаг рамки по стрелкам — `arrowOffset` там же.
 - Проверка новых версий, расписание и перезапуск — `AppUpdate.swift`. Проверка подписи скачанной версии и замена установленного приложения — `AppInstaller.swift`. Как это устроено и почему: [описание](docs/auto-update.md).
 - За переходы между выделением, записью и просмотром отвечает `CaptureSession.swift`. Настройки видео находятся в `VideoRegion.swift`, начало и остановка записи — в `VideoRecording.swift`, окна записи и просмотра — в `RecordingIndicator.swift` и `VideoPreview.swift`. Диалоги — в `CaptureDialogs.swift`: обычное сообщение показывает `showAlert`, новое окно вручную не собирай. Буфер обмена и временный файл видео — в `CaptureExport.swift`.
 - В `VideoRecording.swift` подключай `SCRecordingOutput` до вызова `startCapture`. Передавай MP4 на просмотр и экспорт только после `recordingOutputDidFinishRecording`. К моменту остановки захвата файл ещё может записываться.

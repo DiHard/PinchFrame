@@ -93,6 +93,16 @@ extension AreaSelection {
     }
 }
 
+// The arrow keys.
+extension AreaSelection {
+    mutating func move(by offset: CGVector, in bounds: CGRect) {
+        guard let rect else { return }
+        pinchStart = nil
+        let move = SelectionGesture.move(rect: rect, anchor: .zero)
+        self.rect = move.selection(at: CGPoint(x: offset.dx, y: offset.dy), in: bounds)
+    }
+}
+
 // What the pointer and the highlighted sides tell about a gesture.
 extension AreaSelection {
     /// The sides that a gesture is moving now.

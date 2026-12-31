@@ -102,13 +102,30 @@ func expectPNG(in view: CaptureView, width: Int, height: Int) throws {
 }
 
 @MainActor
-func key(_ code: Int, _ character: String, in window: NSWindow) throws -> NSEvent {
+func key(
+    _ code: Int, _ character: String, modifiers: NSEvent.ModifierFlags = .command,
+    in window: NSWindow
+) throws -> NSEvent {
     try #require(
         NSEvent.keyEvent(
-            with: .keyDown, location: .zero, modifierFlags: code == kVK_Escape ? [] : .command,
+            with: .keyDown, location: .zero, modifierFlags: code == kVK_Escape ? [] : modifiers,
             timestamp: 0, windowNumber: window.windowNumber, context: nil,
             characters: character, charactersIgnoringModifiers: character,
             isARepeat: false, keyCode: UInt16(code)))
+}
+
+// The system gives arrow keys characters and flags of their own.
+@MainActor
+func arrow(
+    _ code: Int, _ modifiers: NSEvent.ModifierFlags = [], in window: NSWindow
+) throws -> NSEvent {
+    let characters = [
+        kVK_UpArrow: "\u{F700}", kVK_DownArrow: "\u{F701}",
+        kVK_LeftArrow: "\u{F702}", kVK_RightArrow: "\u{F703}"
+    ]
+    let character = try #require(characters[code])
+    return try key(
+        code, character, modifiers: modifiers.union([.function, .numericPad]), in: window)
 }
 
 @MainActor

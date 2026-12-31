@@ -64,6 +64,12 @@ private struct Editor {
         return field
     }
 
+    func press(_ arrows: Int..., modifiers: NSEvent.ModifierFlags = []) throws {
+        for code in arrows { window.sendEvent(try arrow(code, modifiers, in: window)) }
+    }
+
+    func area() throws -> CGRect { try view.videoRegion().configuration.sourceRect }
+
     func pixel(_ column: Int, _ row: Int) throws -> NSColor {
         let image = try #require(NSBitmapImageRep(data: view.png()))
         return try #require(image.colorAt(x: column, y: row)?.usingColorSpace(.sRGB))
@@ -239,6 +245,43 @@ func returnRendersTrimmedTextAtTheClickAndUndoRemovesIt(scale: Int) throws {
     try expectPNG(in: view, width: 720, height: 380)
     editor.session.displayChanged()
     #expect(!editor.window.isVisible)
+}
+
+@MainActor @Test(arguments: [1, 2])
+func arrowKeysMoveTheWholeAreaByOnePixelOrFartherWithShift(scale: Int) throws {
+    let editor = try Editor(scale: scale)
+    defer { editor.close() }
+    try editor.selectArea()
+    let pixel = 1 / CGFloat(scale)
+    try editor.press(kVK_RightArrow, kVK_RightArrow, kVK_DownArrow)
+    #expect(try editor.area() == CGRect(x: 50 + 2 * pixel, y: 40 + pixel, width: 300, height: 160))
+    try editor.press(kVK_LeftArrow, kVK_UpArrow, kVK_UpArrow)
+    #expect(try editor.area() == CGRect(x: 50 + pixel, y: 40 - pixel, width: 300, height: 160))
+    try editor.press(kVK_RightArrow, kVK_RightArrow, kVK_DownArrow, modifiers: .shift)
+    #expect(try editor.area() == CGRect(x: 70 + pixel, y: 50 - pixel, width: 300, height: 160))
+
+    // At the border of the display the area stops and keeps its size.
+    for _ in 0..<10 { try editor.press(kVK_LeftArrow, kVK_UpArrow, modifiers: .shift) }
+    #expect(try editor.area() == CGRect(x: 0, y: 0, width: 300, height: 160))
+    try expectPNG(in: editor.view, width: 300 * scale, height: 160 * scale)
+}
+
+@MainActor @Test func arrowKeysWaitForTheMouseAndStayInTheTextField() throws {
+    let editor = try Editor()
+    defer { editor.close() }
+    let view = editor.view
+    let left = try arrow(kVK_LeftArrow, in: editor.window)
+    #expect(!view.handleKey(left))
+    try editor.selectArea()
+    #expect(!view.handleKey(try arrow(kVK_LeftArrow, .command, in: editor.window)))
+    let point = CGPoint(x: 200, y: 120)
+    view.mouseDown(with: try mouse(.leftMouseDown, at: point, in: view))
+    #expect(!view.handleKey(left))
+    view.mouseUp(with: try mouse(.leftMouseUp, at: point, in: view))
+    try editor.click("Text")
+    _ = try editor.type("АБ")
+    #expect(!view.handleKey(left))
+    #expect(try editor.area() == CGRect(x: 50, y: 40, width: 300, height: 160))
 }
 
 @MainActor @Test func leavingTheViewClearsHoverButKeepsAnEdgeBeingDragged() throws {

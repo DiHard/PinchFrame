@@ -26,6 +26,7 @@ Instead of hunting for tiny resize handles, PinchFrame lets you drag any edge or
   - Drag any edge or corner to resize; drag anywhere inside to move.
   - Pinch with two fingers on a trackpad to scale the entire frame around its center.
   - Hover over an edge and swipe across it with two fingers to nudge just that edge.
+  - Press the arrow keys to move the frame pixel by pixel, or hold `⇧` to move it faster.
   - Multi-display and Retina (1× / 2×) aware, with a live pixel-dimension badge.
 - **Built-in screenshot annotations**
   - Arrow, straight line, rectangle, semi-transparent highlighter, and text.
@@ -69,6 +70,7 @@ Version 0.3.0 cannot update itself: download the new version once and replace th
    - Drag any side or corner to resize, or drag the interior to reposition.
    - Pinch with two fingers on the trackpad to shrink or expand the frame.
    - Point at a single edge and scroll across it with two fingers to adjust that edge precisely.
+   - Press the arrow keys to move the frame by one pixel, or hold **⇧** to move it faster.
 3. Optionally pick an annotation tool (arrow, line, rectangle, highlighter, text) and ink color from the floating toolbar.
 4. Press **⌘C** (or click Copy) to copy the PNG to the clipboard, **⌘S** to save a PNG file, or **Esc** to cancel.
 
@@ -90,6 +92,8 @@ Version 0.3.0 cannot update itself: download the new version once and replace th
 | Open menu bar menu (launch at login, updates, quit) | Right-click or Control-click menu bar icon |
 | Scale selection frame | Two-finger pinch on trackpad |
 | Nudge a single frame edge | Hover edge + two-finger swipe across it |
+| Move the frame by one pixel | Arrow keys |
+| Move the frame faster | `⇧` + arrow keys |
 | Undo last annotation | `⌘Z` |
 | Start video recording | `⌘R` |
 | Copy screenshot (PNG) or video (MP4 file) | `⌘C` |

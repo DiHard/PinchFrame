@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import Testing
 
 // AppKit has no public initializer for the phases of a pinch or a precise scroll.
@@ -138,4 +139,20 @@ func scrollKeepsStartingEdgesAndHonorsNaturalDirection(inverted: Bool) throws {
     event.gesturePhase = .cancelled
     view.magnify(with: event)
     try expectPNG(in: view, width: 30, height: 20)
+}
+
+@MainActor @Test func pinchGoesOnFromWhereAnArrowKeyMovedTheArea() throws {
+    let displays = try TwoDisplays {}
+    defer { displays.session.close(restoreFocus: false) }
+    let view = try #require(displays.right.contentView as? CaptureView)
+    try select(in: view)
+    let event = GestureEvent()
+    event.gesturePhase = .began
+    event.zoom = 0.25
+    view.magnify(with: event)
+    #expect(view.handleKey(try arrow(kVK_RightArrow, .shift, in: displays.right)))
+    event.gesturePhase = .changed
+    event.zoom = -0.25
+    view.magnify(with: event)
+    #expect(try view.videoRegion().configuration.sourceRect.midX == 25)
 }
