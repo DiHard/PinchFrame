@@ -11,14 +11,14 @@ private func desktopWithUpdate(for installation: TestInstallation) -> TestDeskto
     return desktop
 }
 
-@MainActor @Test func quietCheckRepeatsDailyAndSoonerAfterAFailure() async {
+@MainActor @Test func quietCheckRepeatsEverySixHoursAndSoonerAfterAFailure() async {
     let desktop = TestDesktop()
     desktop.updates.automatic = true
     desktop.updates.answers = ["0.1.0", nil, "0.5.0"]
     let updater = desktop.application().updater
     updater.start()
     _ = await updater.schedule?.result
-    #expect(desktop.updates.pauses == [.seconds(86_400), .seconds(3_600), .seconds(86_400)])
+    #expect(desktop.updates.pauses == [.seconds(21_600), .seconds(3_600), .seconds(21_600)])
     #expect(updater.available?.version == "0.5.0")
     #expect(desktop.alerts.isEmpty)
 }

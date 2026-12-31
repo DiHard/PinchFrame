@@ -43,7 +43,7 @@ Instead of hunting for tiny resize handles, PinchFrame lets you drag any edge or
   - Optional launch at login via `SMAppService`.
   - English and Russian interface that follows your Mac's language.
   - No cloud uploads, no accounts, no telemetry.
-  - Updates itself from GitHub when you agree. It goes online for nothing else, and you can turn the daily check off.
+  - Updates itself from GitHub when you agree. It goes online for nothing else, and you can turn the automatic check off.
 
 ## Install
 
@@ -56,7 +56,7 @@ Instead of hunting for tiny resize handles, PinchFrame lets you drag any edge or
 
 When a new version is out, a dot appears in the PinchFrame icon. Right-click the icon and choose **Update to…**: PinchFrame shows what is new, downloads the version, checks its signature, replaces itself and restarts. macOS does not ask for permissions or **Open Anyway** again.
 
-PinchFrame asks GitHub about new versions at launch and once a day. To stop these checks, turn off **Check for Updates Automatically** in the same menu.
+PinchFrame asks GitHub about new versions at launch and every six hours. To stop these checks, turn off **Check for Updates Automatically** in the same menu.
 
 Version 0.3.0 cannot update itself: download the new version once and replace the old one in Applications.
 

@@ -105,9 +105,9 @@ final class AppUpdater {
     private func checkQuietly() async -> Duration {
         do {
             try await findUpdate()
-            return .seconds(24 * 60 * 60)
+            return .seconds(6 * 60 * 60)
         } catch {
-            // Most often the Mac is offline, so there is no point in waiting a whole day.
+            // Most often the Mac is offline, so there is no point in waiting that long.
             logger.notice("Update check: \(error.localizedDescription, privacy: .public)")
             return .seconds(60 * 60)
         }
