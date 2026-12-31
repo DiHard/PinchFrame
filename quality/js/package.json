@@ -2,6 +2,6 @@
   "name": "pinchframe-checks",
   "private": true,
   "devDependencies": {
-    "jscpd": "5.4.3"
+    "jscpd": "5.4.4"
   }
 }
